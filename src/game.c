@@ -47,11 +47,14 @@ void loop(Game* game) {
             if (game->event.type == SDL_QUIT) {
                 game->running = false;
             }
+            player_handle_event(&game->player, &game->event);
         }
-        player_update(&game->player, deltaTime);
         // FPS DEBUG
+        #if DEBUG == 1
         fprintf(stdout, "FPS: %.2f\n", 1 / deltaTime);
+        #endif
 
+        player_update(&game->player, deltaTime);
         SDL_SetRenderDrawColor(game->renderer, 0, 0, 0, 255);
         SDL_RenderClear(game->renderer);
         player_render(&game->player, game->renderer);

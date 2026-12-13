@@ -5,6 +5,8 @@
 #include <stdbool.h>
 #include "../include/player.h"
 
+#define DEBUG 0
+
 typedef enum {
     MENU,
     GAME,

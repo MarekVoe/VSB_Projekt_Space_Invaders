@@ -17,6 +17,14 @@ void player_init(Player* player, SDL_Renderer* renderer, const float start_x, co
     }
 }
 
+void player_handle_event(Player* player, SDL_Event* event) {
+    if (event->type == SDL_MOUSEBUTTONDOWN) {
+        if (event->button.button == SDL_BUTTON_LEFT) {
+            fprintf(stdout, "Left mouse button pressed \n");
+        }
+    }
+}
+
 void player_update(Player* player, float deltaTime) {
     const Uint8* keyState = SDL_GetKeyboardState(NULL);
 

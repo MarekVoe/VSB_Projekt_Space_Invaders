@@ -6,3 +6,7 @@
 
 ### Zdroje:
 - https://mrlvsb.github.io/upr-skripta/c/aplikovane_ulohy/sdl/herni_smycka.html
+
+### Kompilace & spuštení:
+- make
+- ./build/game
