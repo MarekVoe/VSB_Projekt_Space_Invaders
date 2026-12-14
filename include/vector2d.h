@@ -8,7 +8,11 @@ typedef struct {
     float y;
 } Vector2D;
 
-Vector2D look_at_vector(Vector2D* vec1, Vector2D* vec2);
-float calculateAngle(Vector2D* vector);
+Vector2D diff_vector(Vector2D* vec1, Vector2D* vec2);
+float calculate_angle(Vector2D* vector);
+Vector2D add_vector(Vector2D* vec1, Vector2D* vec2);
+float vector_length(Vector2D *vec);
+Vector2D normalize_vector(Vector2D *vec);
+
 
 #endif

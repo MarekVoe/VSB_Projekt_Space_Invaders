@@ -6,9 +6,18 @@
 typedef struct {
     Vector2D position;
     Vector2D velocity;
-    Vector2D size;
+    float speed;
+    float angle;
     bool active;
     int damage;
 } Projectile;
+
+typedef struct {
+    Projectile* projectiles;
+    size_t size;
+    size_t capacity;
+} ProjectileManager;
+
+void init();
 
 #endif

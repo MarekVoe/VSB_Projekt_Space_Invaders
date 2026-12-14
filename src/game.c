@@ -28,6 +28,9 @@ bool sdl_init(Game* game) {
         fprintf(stderr, "SDL_CreateWindow Error: %s", SDL_GetError());
         return false;
     }
+
+    SDL_SetWindowPosition(game->window, SDL_WINDOWPOS_CENTERED_DISPLAY(0),
+                      SDL_WINDOWPOS_CENTERED_DISPLAY(0));
     return true;
 }
 

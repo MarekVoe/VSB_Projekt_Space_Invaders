@@ -28,24 +28,24 @@ void player_handle_event(Player* player, SDL_Event* event) {
 void player_update(Player* player, float deltaTime) {
     const Uint8* keyState = SDL_GetKeyboardState(NULL);
 
-    // SDL_GetMouseState takes only (int variables)
+    // SDL_GetMouseState v SDL2 bere pouze int
     int mouseX = 0;
     int mouseY = 0;
 
-    // Getting cursor position -> for player rotation
+    // Get pozice kurzoru, pro rotaci hrace
     SDL_GetMouseState(&mouseX, &mouseY);
     player->cursor.x = (float) mouseX;
     player->cursor.y = (float) mouseY;
 
-    // Calculating player texture center for the rotation
+    // Vypocet stredu textury hrace
     Vector2D centerPos = {
         player->position.x + (player->size.x / 2.0f),
         player->position.y + (player->size.y / 2.0f)
     };
 
     Vector2D mousePos = { player->cursor.x, player->cursor.y };
-    Vector2D direction = look_at_vector(&centerPos, &mousePos);
-    player->angle = calculateAngle(&direction) + 90.0f;
+    Vector2D direction = diff_vector(&centerPos, &mousePos);
+    player->angle = calculate_angle(&direction) + 90.0f;
 
     if (keyState[SDL_SCANCODE_LEFT] || keyState[SDL_SCANCODE_A]) {
         player->position.x -= player->speed * deltaTime;
@@ -72,7 +72,7 @@ void player_render(Player* player, SDL_Renderer* renderer) {
     };
 
     if (player->texture != NULL) {
-        // I Had to rotate the .png texture 90 degrees to the right in order to work
+        // Musel jsem otocit .png texturu o 90 stupnu doprava
         SDL_RenderCopyEx(renderer, player->texture, NULL, &dest, player->angle, NULL, SDL_FLIP_NONE);
     } else {
        SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);

@@ -21,5 +21,6 @@ void player_handle_event(Player* player, SDL_Event* event);
 void player_update(Player* player, float deltaTime);
 void player_render(Player* player, SDL_Renderer* renderer);
 void player_destroy(Player* player);
+void shoot_bullet(Player* player);
 
 #endif
