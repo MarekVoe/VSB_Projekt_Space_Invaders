@@ -1,6 +1,5 @@
 #ifndef GAME_HEADER_H
 #define GAME_HEADER_H
-#define DEBUG true
 #include <SDL2/SDL.h>
 #include <stdbool.h>
 #include "../include/player.h"
