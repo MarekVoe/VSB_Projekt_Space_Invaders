@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include "../include/player.h"
 #include "../include/bullet.h"
+#include "../include/menu.h"
 
 #define DEBUG 0
 
@@ -21,6 +22,7 @@ typedef struct {
     Player player;
     GameState gameState;
     ProjectileManager projectileManager;
+    Menu menu;
 } Game;
 
 bool sdl_init(Game* game);

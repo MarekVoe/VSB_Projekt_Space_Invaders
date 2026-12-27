@@ -1,6 +1,6 @@
 CC = gcc
 CFLAGS = -Wall -g -fsanitize=address -Iinclude $(shell pkg-config --cflags sdl2 SDL2_image)
-LIBS = $(shell pkg-config --libs sdl2 SDL2_image) -lm -fsanitize=address
+LIBS = $(shell pkg-config --libs sdl2 SDL2_image SDL2_ttf) -lm -fsanitize=address
 TARGET = build/game
 
 SRCS = $(wildcard src/*.c)

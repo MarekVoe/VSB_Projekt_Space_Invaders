@@ -16,9 +16,12 @@ bool sdl_init(Game* game) {
         SDL_WINDOW_SHOWN
     );
 
+    TTF_Init();
+
     game->renderer = SDL_CreateRenderer(game->window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 
-    game->gameState = STATE_GAME;
+    menu_init(&game->menu, game->renderer, "assets/fonts/font.ttf", 1280, 720);
+    game->gameState = STATE_MENU;
 
     // Pocatecni init pole projektilu 
     bullet_init(&game->projectileManager, 32);
@@ -106,7 +109,7 @@ void loop(Game* game) {
         
         switch(game->gameState) {
             case STATE_MENU:
-                //menu_render(game, game->renderer);
+                menu_render(&game->menu, game->renderer);
             break;    
 
             case STATE_GAME:
