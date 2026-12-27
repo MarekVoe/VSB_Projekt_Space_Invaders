@@ -1,7 +1,8 @@
 #ifndef BULLET_HEADER_H
 #define BULLET_HEADER_H
 #include <stdbool.h>
-#include "../include/Vector2D.h"
+#include "vector2d.h"
+#include <stddef.h>
 
 typedef struct {
     Vector2D position;
@@ -18,6 +19,6 @@ typedef struct {
     size_t capacity;
 } ProjectileManager;
 
-void init();
+void bullet_init();
 
 #endif

@@ -1,4 +1,4 @@
-# VŠB - Projekt Space Invaders
+# VŠB - Projekt Space Invaders 2.0
 
 ### Využité assety: 
 - https://foozlecc.itch.io/void-main-ship

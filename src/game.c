@@ -17,6 +17,8 @@ bool sdl_init(Game* game) {
 
     game->renderer = SDL_CreateRenderer(game->window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 
+    game->gameState = MENU;
+
     if (game->renderer == NULL) {
         SDL_DestroyWindow(game->window);
         fprintf(stderr, "SDL_CreateRenderer Error: %s", SDL_GetError());
