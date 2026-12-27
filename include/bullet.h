@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include "vector2d.h"
 #include <stddef.h>
+#include <SDL2/SDL.h>
 
 typedef struct {
     Vector2D position;
@@ -23,5 +24,6 @@ void bullet_init(ProjectileManager* projectileManager, size_t capacity);
 void bullet_free(ProjectileManager* projectileManager);
 void bullet_spawn(ProjectileManager* projectileManager, Vector2D pos, float speed, float angle, int damage);
 void bullet_update(ProjectileManager* projectileManager, float deltaTime, int screen_w, int screen_h);
+void bullet_render(const ProjectileManager* projectileManager, SDL_Renderer* renderer);
 
 #endif

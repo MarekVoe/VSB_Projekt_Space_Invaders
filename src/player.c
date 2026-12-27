@@ -1,5 +1,6 @@
 #include "../include/player.h"
 #include "../include/bullet.h"
+#include <math.h>
 
 void player_init(Player* player, SDL_Renderer* renderer, const float start_x, const float start_y) {
     player->position.x = start_x;
@@ -21,8 +22,19 @@ void player_init(Player* player, SDL_Renderer* renderer, const float start_x, co
 void player_handle_event(Player* player, SDL_Event* event, ProjectileManager* projectileManager) {
     if (event->type == SDL_MOUSEBUTTONDOWN) {
         if (event->button.button == SDL_BUTTON_LEFT) {
+            float offset = player->size.y / 2.0f;
+            float center_x = player->position.x + (player->size.x / 2.0f);
+            float center_y = player->position.y + (player->size.y / 2.0f);
+
+            float angle_rad = (player->angle - 90.0f) * (M_PI / 180.0f);
+
+            Vector2D spawn_pos = { 
+                center_x + cosf(angle_rad) * offset,
+                center_y + sinf(angle_rad) * offset
+            };
+
             fprintf(stdout, "Left mouse button pressed \n");
-            bullet_spawn(projectileManager, player->position, 100, 90.0f, 100);
+            bullet_spawn(projectileManager, spawn_pos, 500.0f, angle_rad, 100);
         }
     }
 }

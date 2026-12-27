@@ -66,6 +66,7 @@ void loop(Game* game) {
         SDL_SetRenderDrawColor(game->renderer, 0, 0, 0, 255);
         SDL_RenderClear(game->renderer);
         player_render(&game->player, game->renderer);
+        bullet_render(&game->projectileManager, game->renderer);
         SDL_RenderPresent(game->renderer);
     }
     player_destroy(&game->player);
