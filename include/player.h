@@ -5,6 +5,7 @@
 #include "../include/utils.h"
 #include "../include/vector2d.h"
 #include "../include/bullet.h"
+#include <SDL2/SDL_mixer.h>
 
 typedef struct {
     Vector2D position;
@@ -13,6 +14,8 @@ typedef struct {
     float speed;
     float angle;
     SDL_Texture* texture;
+    // TODO: separate audio logic to audio.c and audio.h
+    Mix_Chunk *shoot_sound;
 } Player;
 
 

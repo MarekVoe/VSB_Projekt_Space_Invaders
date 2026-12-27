@@ -1,9 +1,16 @@
 #include "../include/game.h"
+#include <SDL2/SDL.h>
 #include <SDL2/SDL_render.h>
+#include <SDL2/SDL_mixer.h>
 
 bool sdl_init(Game* game) {
-    if (SDL_Init(SDL_INIT_VIDEO)) {
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
         fprintf(stderr, "SDL nelze inicializovat! SDL_Error: %s\n", SDL_GetError());
+        return false;
+    }
+
+    if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) < 0) {
+        fprintf(stderr, "Audio error: %s \n", Mix_GetError());
         return false;
     }
 
@@ -21,7 +28,7 @@ bool sdl_init(Game* game) {
     game->renderer = SDL_CreateRenderer(game->window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 
     menu_init(&game->menu, game->renderer, "assets/fonts/font.ttf", 1280, 720);
-    game->gameState = STATE_MENU;
+    game->gameState = STATE_GAME;
 
     // Pocatecni init pole projektilu 
     bullet_init(&game->projectileManager, 32);
@@ -126,5 +133,6 @@ void loop(Game* game) {
     bullet_free(&game->projectileManager);
     SDL_DestroyRenderer(game->renderer);
     SDL_DestroyWindow(game->window);
+    Mix_CloseAudio();
     SDL_Quit();
 }

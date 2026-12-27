@@ -1,5 +1,6 @@
 #include "../include/player.h"
 #include "../include/bullet.h"
+#include <SDL2/SDL_mixer.h>
 #include <math.h>
 
 void player_init(Player* player, SDL_Renderer* renderer, const float start_x, const float start_y) {
@@ -9,6 +10,11 @@ void player_init(Player* player, SDL_Renderer* renderer, const float start_x, co
     player->size.y = 64;
     player->speed = 300.0f;
     player->texture = NULL;
+    player->shoot_sound = Mix_LoadWAV("assets/sounds/player_shoot.ogg");
+
+    if (player->shoot_sound == NULL) {
+        fprintf(stderr, "Error pri nacitani zvuku: %s\n", Mix_GetError());
+    }
 
     SDL_Surface* surface = IMG_Load("assets/images/T_PlayerShip.png");
     if (surface == NULL) {
@@ -34,6 +40,8 @@ void player_handle_event(Player* player, SDL_Event* event, ProjectileManager* pr
             };
  
             bullet_spawn(projectileManager, spawn_pos, 500.0f, angle_rad, 100);
+            
+            Mix_PlayChannel(-1, player->shoot_sound, 0);
         }
     }
 }
@@ -97,5 +105,10 @@ void player_destroy(Player* player) {
     if (player->texture != NULL) {
         SDL_DestroyTexture(player->texture);
         player->texture = NULL;
+    }
+
+    if (player->shoot_sound != NULL) {
+        Mix_FreeChunk(player->shoot_sound);
+        player->shoot_sound = NULL;
     }
 }
