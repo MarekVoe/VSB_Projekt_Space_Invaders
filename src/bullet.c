@@ -29,6 +29,8 @@ void bullet_spawn(ProjectileManager *projectileManager, Vector2D pos, float spee
     projectile->angle = angle;
     projectile->damage = damage;
     projectile->active = true;
+    projectile->velocity.x = cosf(angle) * speed;
+    projectile->velocity.y = sinf(angle) * speed;
 
     projectileManager->size++;
 }
@@ -53,4 +55,29 @@ void bullet_render(const ProjectileManager *projectileManager, SDL_Renderer* ren
     };
         SDL_RenderFillRect(renderer, &rect);
     }
+}
+
+void bullet_update(ProjectileManager *projectileManager, float deltaTime, int screen_w, int screen_h) {
+    for (size_t i = 0; i < projectileManager->size;) {
+        Projectile* projectile = &projectileManager->projectiles[i];
+        
+
+        // TODO: Bullet drop
+        projectile->position.x += projectile->velocity.x * deltaTime;
+        projectile->position.y += projectile->velocity.y * deltaTime;
+
+        if (projectile->position.x < 0 || projectile->position.x > screen_w ||
+                projectile->position.y < 0 || projectile->position.y > screen_h) {
+                
+            projectileManager->projectiles[i] = projectileManager->projectiles[projectileManager->size - 1];
+            projectileManager->size--;
+
+            continue;
+        }
+        i++;
+    }
+}
+
+void bullet_free(ProjectileManager *projectileManager) {
+    free(projectileManager->projectiles);
 }

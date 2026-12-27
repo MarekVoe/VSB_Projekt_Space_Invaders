@@ -63,6 +63,8 @@ void loop(Game* game) {
         #endif
 
         player_update(&game->player, deltaTime);
+        bullet_update(&game->projectileManager, deltaTime, 1280, 720); 
+        
         SDL_SetRenderDrawColor(game->renderer, 0, 0, 0, 255);
         SDL_RenderClear(game->renderer);
         player_render(&game->player, game->renderer);
@@ -70,6 +72,7 @@ void loop(Game* game) {
         SDL_RenderPresent(game->renderer);
     }
     player_destroy(&game->player);
+    bullet_free(&game->projectileManager);
     SDL_DestroyRenderer(game->renderer);
     SDL_DestroyWindow(game->window);
     SDL_Quit();
