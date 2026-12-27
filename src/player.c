@@ -1,4 +1,5 @@
 #include "../include/player.h"
+#include "../include/bullet.h"
 
 void player_init(Player* player, SDL_Renderer* renderer, const float start_x, const float start_y) {
     player->position.x = start_x;
@@ -17,10 +18,11 @@ void player_init(Player* player, SDL_Renderer* renderer, const float start_x, co
     }
 }
 
-void player_handle_event(Player* player, SDL_Event* event) {
+void player_handle_event(Player* player, SDL_Event* event, ProjectileManager* projectileManager) {
     if (event->type == SDL_MOUSEBUTTONDOWN) {
         if (event->button.button == SDL_BUTTON_LEFT) {
             fprintf(stdout, "Left mouse button pressed \n");
+            bullet_spawn(projectileManager, player->position, 100, 90.0f, 100);
         }
     }
 }

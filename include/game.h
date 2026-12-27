@@ -3,6 +3,7 @@
 #include <SDL2/SDL.h>
 #include <stdbool.h>
 #include "../include/player.h"
+#include "../include/bullet.h"
 
 #define DEBUG 0
 
@@ -19,6 +20,7 @@ typedef struct {
     SDL_Event event;
     Player player;
     GameState gameState;
+    ProjectileManager projectileManager;
 } Game;
 
 bool sdl_init(Game* game);

@@ -4,8 +4,8 @@
 #include <SDL2/SDL_image.h>
 #include "../include/utils.h"
 #include "../include/vector2d.h"
+#include "../include/bullet.h"
 
-// ------------ TODO: Implement own Vector2D data type, instead of two float variables for coordinates ------------
 
 typedef struct {
     Vector2D position;
@@ -17,7 +17,7 @@ typedef struct {
 } Player;
 
 void player_init(Player* player, SDL_Renderer* renderer, const float start_x, const float start_y);
-void player_handle_event(Player* player, SDL_Event* event);
+void player_handle_event(Player* player, SDL_Event* event, ProjectileManager* projectileManager);
 void player_update(Player* player, float deltaTime);
 void player_render(Player* player, SDL_Renderer* renderer);
 void player_destroy(Player* player);

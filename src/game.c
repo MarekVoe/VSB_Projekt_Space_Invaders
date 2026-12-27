@@ -19,6 +19,9 @@ bool sdl_init(Game* game) {
 
     game->gameState = MENU;
 
+    // Pocatecni init pole projektilu 
+    bullet_init(&game->projectileManager, 32);
+
     if (game->renderer == NULL) {
         SDL_DestroyWindow(game->window);
         fprintf(stderr, "SDL_CreateRenderer Error: %s", SDL_GetError());
@@ -52,7 +55,7 @@ void loop(Game* game) {
             if (game->event.type == SDL_QUIT) {
                 game->running = false;
             }
-            player_handle_event(&game->player, &game->event);
+            player_handle_event(&game->player, &game->event, &game->projectileManager);
         }
         // FPS DEBUG
         #if DEBUG == 1
