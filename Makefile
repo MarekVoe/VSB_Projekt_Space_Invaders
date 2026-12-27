@@ -8,5 +8,8 @@ SRCS = $(wildcard src/*.c)
 $(TARGET): $(SRCS)
 	$(CC) $(SRCS) -o $(TARGET) $(CFLAGS) $(LIBS)
 
+run: $(TARGET)
+	LSAN_OPTIONS=suppressions=lsan.supp ./$(TARGET)
+
 clean:
 	rm -f $(TARGET)

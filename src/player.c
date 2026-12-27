@@ -42,7 +42,7 @@ void player_handle_event(Player* player, SDL_Event* event, ProjectileManager* pr
 void player_update(Player* player, float deltaTime) {
     const Uint8* keyState = SDL_GetKeyboardState(NULL);
 
-    // SDL_GetMouseState v SDL2 bere pouze int
+    // SDL_GetMouseState v SDL2 bere pouze int, asi ?
     int mouseX = 0;
     int mouseY = 0;
 
