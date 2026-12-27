@@ -8,9 +8,9 @@
 #define DEBUG 0
 
 typedef enum {
-    MENU,
-    GAME,
-    GAME_OVER
+    STATE_MENU,
+    STATE_GAME,
+    STATE_PAUSE
 } GameState;
 
 typedef struct {

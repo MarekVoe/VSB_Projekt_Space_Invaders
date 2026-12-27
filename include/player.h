@@ -6,7 +6,6 @@
 #include "../include/vector2d.h"
 #include "../include/bullet.h"
 
-
 typedef struct {
     Vector2D position;
     Vector2D size;
@@ -15,6 +14,7 @@ typedef struct {
     float angle;
     SDL_Texture* texture;
 } Player;
+
 
 void player_init(Player* player, SDL_Renderer* renderer, const float start_x, const float start_y);
 void player_handle_event(Player* player, SDL_Event* event, ProjectileManager* projectileManager);

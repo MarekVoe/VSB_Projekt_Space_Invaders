@@ -11,6 +11,7 @@ void bullet_init(ProjectileManager* projectileManager, size_t capacity) {
 
 void bullet_spawn(ProjectileManager *projectileManager, Vector2D pos, float speed, float angle, int damage) {
     // HODINU JSEM NAD TIMHLE SEDEL, PROTOZE MI TO EXTREMNE LAGOVALO PO CHVILCE STRILENI. JENOM ABYCH ZJISTIL, ZE TO POROVNAVANI MAM OTOCENY...
+    // Zacinam se citit jako rockstar devs, kdyz psali nonsense commenty do kodu
     if (projectileManager->size >= projectileManager->capacity) {
         size_t new_cap = projectileManager->capacity * 2;
         Projectile* temp = realloc(projectileManager->projectiles, new_cap * sizeof(Projectile));
@@ -39,7 +40,7 @@ void bullet_render(const ProjectileManager *projectileManager, SDL_Renderer* ren
     SDL_SetRenderDrawColor(renderer, 255, 255, 0, 255);
     
     int width = 6;
-    int height = 12;
+    int height = 6;
 
     for (size_t i = 0; i < projectileManager->size; i++) {
         Projectile* projectile = &projectileManager->projectiles[i];

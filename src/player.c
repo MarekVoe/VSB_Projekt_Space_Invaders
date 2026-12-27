@@ -32,8 +32,7 @@ void player_handle_event(Player* player, SDL_Event* event, ProjectileManager* pr
                 center_x + cosf(angle_rad) * offset,
                 center_y + sinf(angle_rad) * offset
             };
-
-            fprintf(stdout, "Left mouse button pressed \n");
+ 
             bullet_spawn(projectileManager, spawn_pos, 500.0f, angle_rad, 100);
         }
     }

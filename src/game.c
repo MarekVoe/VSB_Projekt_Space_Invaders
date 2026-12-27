@@ -1,4 +1,5 @@
 #include "../include/game.h"
+#include <SDL2/SDL_render.h>
 
 bool sdl_init(Game* game) {
     if (SDL_Init(SDL_INIT_VIDEO)) {
@@ -7,7 +8,7 @@ bool sdl_init(Game* game) {
     }
 
     game->window = SDL_CreateWindow(
-        "Space Invaders 2.0",
+        "Space Invaders 2.0",     
         100,
         100,
         1280,
@@ -17,7 +18,7 @@ bool sdl_init(Game* game) {
 
     game->renderer = SDL_CreateRenderer(game->window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 
-    game->gameState = MENU;
+    game->gameState = STATE_GAME;
 
     // Pocatecni init pole projektilu 
     bullet_init(&game->projectileManager, 32);
@@ -46,29 +47,76 @@ void loop(Game* game) {
 
     while(game->running) {
         Uint64 now = SDL_GetPerformanceCounter();
-
         double deltaTime = (double)((now - last) / (double) SDL_GetPerformanceFrequency());
-
         last = now;
 
         while(SDL_PollEvent(&game->event)) {
             if (game->event.type == SDL_QUIT) {
                 game->running = false;
             }
-            player_handle_event(&game->player, &game->event, &game->projectileManager);
+
+            if (game->event.type == SDL_KEYDOWN && game->event.key.keysym.sym == SDLK_ESCAPE) {
+                if (game->gameState == STATE_GAME) {
+                    game->gameState = STATE_PAUSE;
+                } else if (game->gameState == STATE_PAUSE) {
+                    game->gameState = STATE_GAME;
+                }
+            }
+            
+            // ---- EVENT SWITCH ----
+            switch(game->gameState) {
+                case STATE_MENU:
+                    // menu_handle_event(game, &game->event);
+                break;
+
+                case STATE_GAME:
+                    player_handle_event(&game->player, &game->event, &game->projectileManager);
+                break;
+                
+                case STATE_PAUSE:
+                // pause_handle_event(game, &game->event);
+                break;
+            }
         }
         // FPS DEBUG
         #if DEBUG == 1
         fprintf(stdout, "FPS: %.2f\n", 1 / deltaTime);
         #endif
 
-        player_update(&game->player, deltaTime);
-        bullet_update(&game->projectileManager, deltaTime, 1280, 720); 
+
+        // ---- UPDATE SWITCH ----
+        switch(game->gameState) {
+            case STATE_MENU:
+                //menu_update(game, deltaTime);
+            break;    
+
+            case STATE_GAME:
+                player_update(&game->player, deltaTime);
+                bullet_update(&game->projectileManager, deltaTime, 1280, 720);
+            break;
+            case STATE_PAUSE:
+                // nic
+            break;
+        }
         
+
+        // ---- RENDER SWITCH ----
         SDL_SetRenderDrawColor(game->renderer, 0, 0, 0, 255);
         SDL_RenderClear(game->renderer);
-        player_render(&game->player, game->renderer);
-        bullet_render(&game->projectileManager, game->renderer);
+        
+        switch(game->gameState) {
+            case STATE_MENU:
+                //menu_render(game, game->renderer);
+            break;    
+
+            case STATE_GAME:
+                player_render(&game->player, game->renderer);
+                bullet_render(&game->projectileManager, game->renderer);
+            break;
+            case STATE_PAUSE:
+                // TODO
+            break;
+    }
         SDL_RenderPresent(game->renderer);
     }
     player_destroy(&game->player);
