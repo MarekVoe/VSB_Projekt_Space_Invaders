@@ -9,4 +9,4 @@
 - https://mrlvsb.github.io/upr-skripta/ruzne/dynamicky_rostouci_pole.html
 
 ### Kompilace & spuštení:
-- make run ***(je nutno pres tento prikaz to spoustet, jelikoz suppressuju memory leaky, ktere nejsou zpusobeny mym kodem nybrz systemovou knihovnou DBus)***
+- make run
