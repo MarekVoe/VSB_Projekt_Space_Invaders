@@ -29,6 +29,9 @@ bool sdl_init(Game* game) {
 
     menu_init(&game->menu, game->renderer, "assets/fonts/font.ttf", 1280, 720);
     game->gameState = STATE_GAME;
+    game->started = false;
+    game->start_timer = 3.0f;
+
 
     // Pocatecni init pole projektilu 
     bullet_init(&game->projectileManager, 32);
@@ -60,6 +63,7 @@ void loop(Game* game) {
         double deltaTime = (double)((now - last) / (double) SDL_GetPerformanceFrequency());
         last = now;
 
+
         while(SDL_PollEvent(&game->event)) {
             if (game->event.type == SDL_QUIT) {
                 game->running = false;
@@ -81,6 +85,13 @@ void loop(Game* game) {
 
                 case STATE_GAME:
                     player_handle_event(&game->player, &game->event, &game->projectileManager);
+                    if (!game->started) {
+                        game->start_timer -= deltaTime;
+                        if (game->start_timer <= 0.0f) {
+                            game->start_timer = 0.0f;
+                            game->started = true;
+                        }
+                    }
                 break;
                 
                 case STATE_PAUSE:

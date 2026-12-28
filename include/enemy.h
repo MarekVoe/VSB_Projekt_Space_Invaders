@@ -6,19 +6,34 @@
 #include "../include/vector2d.h"
 #include "../include/bullet.h"
 
+typedef enum {
+    ENEMY_BASIC,
+    ENEMY_TYPE_COUNT
+} EnemyType;
+
 typedef struct {
+    EnemyType type;
     Vector2D position;
+    Vector2D velocity;
     Vector2D size;
     float speed;
     float angle;
-    SDL_Texture* texture;
     float fire_timer;
+    int hp;
+    bool active;
 } Enemy;
 
-void enemy_init(Enemy* enemy, SDL_Texture* texture, const float start_x, const float start_y);
-void enemy_update(Enemy* enemy, Vector2D target_pos, float deltaTime);
-void enemy_render(Enemy* enemy, SDL_Renderer* renderer);
-void enemy_destroy(Enemy* enemy);
-void enemy_shoot_bullet(Enemy* enemy);
+typedef struct {
+    Enemy* enemies;
+    size_t size;
+    size_t capacity;
+    SDL_Texture* textures[ENEMY_TYPE_COUNT];
+} EnemyManager;
+
+void enemy_init(EnemyManager* enemyManager, SDL_Renderer* renderer, size_t capacity);
+void enemy_free(EnemyManager* enemyManager);
+bool enemy_spawn(EnemyManager* enemyManager, Vector2D pos, float speed, int hp);
+void enemy_update(EnemyManager* enemyManager, Vector2D target_pos, float deltaTime);
+void enemy_render(const EnemyManager* enemyManager, SDL_Renderer* renderer);
 
 #endif

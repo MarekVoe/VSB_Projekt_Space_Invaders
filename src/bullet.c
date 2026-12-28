@@ -11,7 +11,7 @@ void bullet_init(ProjectileManager* projectileManager, size_t capacity) {
 
 void bullet_spawn(ProjectileManager *projectileManager, Vector2D pos, float speed, float angle, int damage) {
     // HODINU JSEM NAD TIMHLE SEDEL, PROTOZE MI TO EXTREMNE LAGOVALO PO CHVILCE STRILENI. JENOM ABYCH ZJISTIL, ZE TO POROVNAVANI MAM OTOCENY...
-    // Zacinam se citit jako rockstar devs, kdyz psali nonsense commenty do kodu
+    // Zacinam se citit jako R* devs, kdyz psali nonsense commenty do kodu
     if (projectileManager->size >= projectileManager->capacity) {
         size_t new_cap = projectileManager->capacity * 2;
         Projectile* temp = realloc(projectileManager->projectiles, new_cap * sizeof(Projectile));
@@ -24,7 +24,7 @@ void bullet_spawn(ProjectileManager *projectileManager, Vector2D pos, float spee
         projectileManager->capacity = new_cap;
     }
 
-    Projectile *projectile = &projectileManager->projectiles[projectileManager->size];
+    Projectile* projectile = &projectileManager->projectiles[projectileManager->size];
     projectile->position = pos;
     projectile->speed = speed;
     projectile->angle = angle;

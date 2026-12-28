@@ -23,6 +23,8 @@ typedef struct {
     GameState gameState;
     ProjectileManager projectileManager;
     Menu menu;
+    bool started;
+    float start_timer;
 } Game;
 
 bool sdl_init(Game* game);
