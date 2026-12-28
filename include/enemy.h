@@ -9,16 +9,16 @@
 typedef struct {
     Vector2D position;
     Vector2D size;
-    Vector2D cursor;
     float speed;
     float angle;
     SDL_Texture* texture;
+    float fire_timer;
 } Enemy;
 
-void enemy_init(Enemy* enemy, SDL_Renderer* renderer, const float start_x, const float start_y);
-void enemy_update(Enemy* enemy, float deltaTime);
+void enemy_init(Enemy* enemy, SDL_Texture* texture, const float start_x, const float start_y);
+void enemy_update(Enemy* enemy, Vector2D target_pos, float deltaTime);
 void enemy_render(Enemy* enemy, SDL_Renderer* renderer);
 void enemy_destroy(Enemy* enemy);
-void shoot_bullet(Enemy* enemy);
+void enemy_shoot_bullet(Enemy* enemy);
 
 #endif

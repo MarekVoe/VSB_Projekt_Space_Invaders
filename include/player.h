@@ -16,6 +16,7 @@ typedef struct {
     SDL_Texture* texture;
     // TODO: separate audio logic to audio.c and audio.h
     Mix_Chunk *shoot_sound;
+    int score;
 } Player;
 
 

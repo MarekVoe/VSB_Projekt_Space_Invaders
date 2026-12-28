@@ -11,6 +11,7 @@ void player_init(Player* player, SDL_Renderer* renderer, const float start_x, co
     player->speed = 300.0f;
     player->texture = NULL;
     player->shoot_sound = Mix_LoadWAV("assets/sounds/player_shoot.ogg");
+    player->score = 0;
 
     if (player->shoot_sound == NULL) {
         fprintf(stderr, "Error pri nacitani zvuku: %s\n", Mix_GetError());
