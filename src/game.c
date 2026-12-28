@@ -36,6 +36,9 @@ bool sdl_init(Game* game) {
     // Pocatecni init pole projektilu 
     bullet_init(&game->projectileManager, 32);
 
+    // Pocatecni init pole nepratel
+    enemy_init(&game->enemyManager, game->renderer, 32);
+
     if (game->renderer == NULL) {
         SDL_DestroyWindow(game->window);
         fprintf(stderr, "SDL_CreateRenderer Error: %s", SDL_GetError());
@@ -55,7 +58,6 @@ bool sdl_init(Game* game) {
 
 void loop(Game* game) {
     player_init(&game->player, game->renderer,  375.0f, 500.0f);
-
     Uint64 last = SDL_GetPerformanceCounter();
 
     while(game->running) {
@@ -72,7 +74,7 @@ void loop(Game* game) {
             if (game->event.type == SDL_KEYDOWN && game->event.key.keysym.sym == SDLK_ESCAPE) {
                 if (game->gameState == STATE_GAME) {
                     game->gameState = STATE_PAUSE;
-                } else if (game->gameState == STATE_PAUSE) {
+    } else if (game->gameState == STATE_PAUSE) {
                     game->gameState = STATE_GAME;
                 }
             }
@@ -90,6 +92,7 @@ void loop(Game* game) {
                         if (game->start_timer <= 0.0f) {
                             game->start_timer = 0.0f;
                             game->started = true;
+                            enemy_spawn(&game->enemyManager, game->player.position, 200.0f, 1);
                         }
                     }
                 break;
@@ -133,6 +136,7 @@ void loop(Game* game) {
             case STATE_GAME:
                 player_render(&game->player, game->renderer);
                 bullet_render(&game->projectileManager, game->renderer);
+                enemy_render(&game->enemyManager, game->renderer);
             break;
             case STATE_PAUSE:
                 // TODO
@@ -142,6 +146,8 @@ void loop(Game* game) {
     }
     player_destroy(&game->player);
     bullet_free(&game->projectileManager);
+    enemy_free(&game->enemyManager);
+
     SDL_DestroyRenderer(game->renderer);
     SDL_DestroyWindow(game->window);
     Mix_CloseAudio();

@@ -1,12 +1,18 @@
 #include "../include/enemy.h"
+#include <SDL2/SDL_assert.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_render.h>
 #include <SDL2/SDL_surface.h>
 
-void enemy_init(EnemyManager *enemyManager, SDL_Renderer *renderer, size_t capacity) {
+void enemy_init(EnemyManager *enemyManager, SDL_Renderer* renderer, size_t capacity) {
     enemyManager->enemies = (Enemy*)malloc(sizeof(Enemy) * capacity);
     enemyManager->size = 0;
     enemyManager->capacity = capacity;
+
+    for (size_t i = 0; i < ENEMY_TYPE_COUNT; i++) {
+        enemyManager->textures[i] = NULL;
+    }
+    enemyManager->textures[ENEMY_BASIC] = IMG_LoadTexture(renderer, "assets/images/T_EnemyShip_Basic.png");
 }
 
 bool enemy_spawn(EnemyManager *enemyManager, Vector2D pos, float speed, int hp) {
@@ -31,9 +37,37 @@ bool enemy_spawn(EnemyManager *enemyManager, Vector2D pos, float speed, int hp) 
     enemy->position = pos;
     enemy->fire_timer = 2.0f;
     enemy->type = ENEMY_BASIC;
+    enemyManager->size++;
+    fprintf(stdout, "Enemy spawned at: [%.2f, %.2f] \n", enemy->position.x, enemy->position.y);
     return true;
 }
 
 void enemy_render(const EnemyManager *enemyManager, SDL_Renderer *renderer) {
-    
+    SDL_SetRenderDrawColor(renderer, 255, 255, 0, 255);
+
+    int width = 64;
+    int height = 64;
+
+    for (size_t i = 0; i < enemyManager->size; i++) {
+        Enemy* enemy = &enemyManager->enemies[i];
+        if (!enemy->active) {
+            continue;
+        }
+       SDL_Rect dest = {
+           (int)(enemy->position.x),
+           (int)(enemy->position.y),
+           enemy->size.x,
+           enemy->size.y 
+       };
+       if (enemyManager->textures[enemy->type] != NULL) {
+        SDL_RenderCopyEx(renderer, enemyManager->textures[enemy->type], NULL, &dest, 0.0f, NULL, SDL_FLIP_NONE); 
+       } else {
+           SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
+        SDL_RenderFillRect(renderer, &dest);
+       }
+    }
+}
+
+void enemy_free(EnemyManager* enemyManager) {
+    free(enemyManager->enemies);
 }

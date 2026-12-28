@@ -5,6 +5,7 @@
 #include "../include/player.h"
 #include "../include/bullet.h"
 #include "../include/menu.h"
+#include "../include/enemy.h"
 
 #define DEBUG 0
 
@@ -25,6 +26,7 @@ typedef struct {
     Menu menu;
     bool started;
     float start_timer;
+    EnemyManager enemyManager;
 } Game;
 
 bool sdl_init(Game* game);
