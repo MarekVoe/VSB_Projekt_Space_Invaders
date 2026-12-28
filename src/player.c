@@ -94,7 +94,6 @@ void player_render(Player* player, SDL_Renderer* renderer) {
     };
 
     if (player->texture != NULL) {
-        // Musel jsem otocit .png texturu o 90 stupnu doprava
         SDL_RenderCopyEx(renderer, player->texture, NULL, &dest, player->angle, NULL, SDL_FLIP_NONE);
     } else {
        SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);

@@ -3,6 +3,7 @@
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_render.h>
 #include <SDL2/SDL_surface.h>
+#include <math.h>
 
 void enemy_init(EnemyManager *enemyManager, SDL_Renderer* renderer, size_t capacity) {
     enemyManager->enemies = (Enemy*)malloc(sizeof(Enemy) * capacity);
@@ -37,6 +38,7 @@ bool enemy_spawn(EnemyManager *enemyManager, Vector2D pos, float speed, int hp) 
     enemy->position = pos;
     enemy->fire_timer = 2.0f;
     enemy->type = ENEMY_BASIC;
+    enemy->angle = 0.0f;
     enemyManager->size++;
     fprintf(stdout, "Enemy spawned at: [%.2f, %.2f] \n", enemy->position.x, enemy->position.y);
     return true;
@@ -60,11 +62,31 @@ void enemy_render(const EnemyManager *enemyManager, SDL_Renderer *renderer) {
            enemy->size.y 
        };
        if (enemyManager->textures[enemy->type] != NULL) {
-        SDL_RenderCopyEx(renderer, enemyManager->textures[enemy->type], NULL, &dest, 0.0f, NULL, SDL_FLIP_NONE); 
+        SDL_RenderCopyEx(renderer, enemyManager->textures[enemy->type], NULL, &dest, enemy->angle, NULL, SDL_FLIP_NONE); 
        } else {
            SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
         SDL_RenderFillRect(renderer, &dest);
        }
+    }
+}
+
+void enemy_update(EnemyManager *enemyManager, Vector2D target_pos, float deltaTime) {
+    for (size_t i = 0; i < enemyManager->size; i++) {
+        Enemy* enemy = &enemyManager->enemies[i];
+        if (!enemy->active) {
+            continue;
+        }
+
+        float dX = target_pos.x - enemy->position.x;
+        float dY = target_pos.y - enemy->position.y;
+
+        float distance = sqrtf(dX * dX + dY * dY);
+
+        if (distance > 0.0f) {
+            enemy->position.x += (dX / distance) * enemy->speed * deltaTime;
+            enemy->position.y += (dY / distance) * enemy->speed * deltaTime;
+            enemy->angle = atan2f(dY, dX) * (180.0f / M_PI) + 90.0f;
+        }
     }
 }
 

@@ -107,7 +107,6 @@ void loop(Game* game) {
         fprintf(stdout, "FPS: %.2f\n", 1 / deltaTime);
         #endif
 
-
         // ---- UPDATE SWITCH ----
         switch(game->gameState) {
             case STATE_MENU:
@@ -117,6 +116,7 @@ void loop(Game* game) {
             case STATE_GAME:
                 player_update(&game->player, deltaTime);
                 bullet_update(&game->projectileManager, deltaTime, 1280, 720);
+                enemy_update(&game->enemyManager, game->player.position, deltaTime);
             break;
             case STATE_PAUSE:
                 // nic
