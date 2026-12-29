@@ -10,6 +10,7 @@
 
 #define DEBUG 0
 
+
 typedef enum {
     STATE_MENU,
     STATE_GAME,

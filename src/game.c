@@ -114,7 +114,7 @@ void loop(Game* game) {
                 if (game->start_timer <= 0.0f) {
                     game->start_timer = 0.0f;
                     game->started = true;
-                    enemy_spawn(&game->enemyManager, game->player.position, 200.0f, 1);
+                    enemy_spawn(&game->enemyManager, game->player.position, 200.0f, 3);
                 }
             }
                 player_update(&game->player, deltaTime);

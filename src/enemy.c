@@ -40,6 +40,8 @@ bool enemy_spawn(EnemyManager *enemyManager, Vector2D pos, float speed, int hp) 
     enemy->type = ENEMY_BASIC;
     enemy->angle = 0.0f;
     enemy->radius = 30;
+    enemy->hit_timer = 0.0f;
+
     enemyManager->size++;
     fprintf(stdout, "Enemy spawned at: [%.2f, %.2f] \n", enemy->position.x, enemy->position.y);
     return true;
@@ -60,18 +62,27 @@ void enemy_render(const EnemyManager *enemyManager, SDL_Renderer *renderer) {
            enemy->size.y 
        };
        if (enemyManager->textures[enemy->type] != NULL) {
-        SDL_RenderCopyEx(renderer, enemyManager->textures[enemy->type], NULL, &dest, enemy->angle, NULL, SDL_FLIP_NONE); 
+           SDL_Texture* enemyTexture = enemyManager->textures[enemy->type];
+
+           if (enemy->hit_timer > 0.0f) {
+            SDL_SetTextureColorMod(enemyTexture, 255, 60, 60);
+           } else {
+            SDL_SetTextureColorMod(enemyTexture, 255, 255, 255);
+           }
+           SDL_RenderCopyEx(renderer, enemyTexture, NULL, &dest, enemy->angle, NULL, SDL_FLIP_NONE); 
        } else {
            SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
-        SDL_RenderFillRect(renderer, &dest);
+           SDL_RenderFillRect(renderer, &dest);
        }
     }
 }
 
 void enemy_update(EnemyManager *enemyManager, Vector2D target_pos, float deltaTime) {
-    for (size_t i = 0; i < enemyManager->size; i++) {
+    for (size_t i = 0; i < enemyManager->size;) {
         Enemy* enemy = &enemyManager->enemies[i];
         if (!enemy->active) {
+            enemyManager->enemies[i] = enemyManager->enemies[enemyManager->size - 1];
+            enemyManager->size--;
             continue;
         }
 
@@ -89,6 +100,14 @@ void enemy_update(EnemyManager *enemyManager, Vector2D target_pos, float deltaTi
             enemy->position.x += (dX / distance) * enemy->speed * deltaTime;
             enemy->position.y += (dY / distance) * enemy->speed * deltaTime;
         }
+
+        if (enemy->hit_timer > 0.0f) {
+            enemy->hit_timer -= deltaTime;
+            if (enemy->hit_timer < 0.0f) {
+                enemy->hit_timer = 0.0f;
+            }
+        }
+        i++;
     }
 }
 

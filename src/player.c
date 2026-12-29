@@ -40,7 +40,7 @@ void player_handle_event(Player* player, SDL_Event* event, ProjectileManager* pr
                 center_y + sinf(angle_rad) * offset
             };
  
-            bullet_spawn(projectileManager, spawn_pos, 500.0f, angle_rad, 100);
+            bullet_spawn(projectileManager, spawn_pos, 500.0f, angle_rad, 1);
             
             Mix_PlayChannel(-1, player->shoot_sound, 0);
         }

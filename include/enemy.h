@@ -22,6 +22,7 @@ typedef struct {
     int hp;
     int radius; // Pro kolize
     bool active;
+    float hit_timer;
 } Enemy;
 
 typedef struct {

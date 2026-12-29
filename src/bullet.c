@@ -35,7 +35,7 @@ void bullet_spawn(ProjectileManager *projectileManager, Vector2D pos, float spee
     projectile->radius = 6;
 
     projectileManager->size++;
-
+    
     printf("SPAWN [%zu]: pos=(%.1f, %.1f) vel=(%.1f, %.1f) angle=%.2f\n",
        projectileManager->size, pos.x, pos.y,
        projectile->velocity.x, projectile->velocity.y, angle);

@@ -5,10 +5,9 @@ bool collision_circle_circle(Vector2D pos_one, float radius_one, Vector2D pos_tw
     float dY = pos_one.y - pos_two.y;
 
     float distance = sqrtf(dX * dX + dY * dY);
-    float r_sum = radius_one + radius_two;
+    float radius_sum = radius_one + radius_two;
 
-    if (distance <= r_sum) {
-        fprintf(stdout, "collision \n");
+    if (distance <= radius_sum) {
         return true;
     } else {
         return false;
@@ -44,13 +43,20 @@ void collision_update(ProjectileManager* projectileManager, EnemyManager* enemyM
             for (size_t j = 0; j < enemyManager->size; j++) {
                 Enemy* enemy = &enemyManager->enemies[j];
                 if (collision_projectile_enemy(projectile, enemy)) {
+                #if DEBUG == 1
                     printf("KOLIZE [%zu]: pos=(%.1f, %.1f) vel=(%.1f, %.1f)\n",
                             i, projectile->position.x, projectile->position.y,
                             projectile->velocity.x, projectile->velocity.y);
+                #endif
 
-                    projectile->active = false;
+                projectile->active = false;
+                enemy->hit_timer = 0.1f;
+                enemy->hp -= projectile->damage;
 
-                    break;
+                if (enemy->hp <= 0) {
+                    enemy->active = false;
+                }
+                break;
             }
         }
     }
