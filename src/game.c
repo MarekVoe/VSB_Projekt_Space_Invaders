@@ -1,4 +1,5 @@
 #include "../include/game.h"
+#include "audio.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_render.h>
 #include <SDL2/SDL_mixer.h>
@@ -6,11 +7,6 @@
 bool sdl_init(Game* game) {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
         fprintf(stderr, "SDL nelze inicializovat! SDL_Error: %s\n", SDL_GetError());
-        return false;
-    }
-
-    if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) < 0) {
-        fprintf(stderr, "Audio error: %s \n", Mix_GetError());
         return false;
     }
 
@@ -40,6 +36,8 @@ bool sdl_init(Game* game) {
     enemy_init(&game->enemyManager, game->renderer, 32);
 
     menu_init(&game->menu, game->renderer, "assets/fonts/font.ttf", 1280, 720);
+    audio_init(&game->audioManager);
+    audio_load(&game->audioManager);
 
     if (game->renderer == NULL) {
         SDL_DestroyWindow(game->window);
@@ -88,7 +86,7 @@ void loop(Game* game) {
                 break;
 
                 case STATE_GAME:
-                    player_handle_event(&game->player, &game->event, &game->projectileManager);
+                    player_handle_event(&game->player, &game->event, &game->projectileManager, &game->audioManager);
                 break;
                 
                 case STATE_PAUSE:

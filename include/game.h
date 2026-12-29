@@ -2,14 +2,14 @@
 #define GAME_HEADER_H
 #include <SDL2/SDL.h>
 #include <stdbool.h>
-#include "../include/player.h"
-#include "../include/bullet.h"
-#include "../include/menu.h"
-#include "../include/enemy.h"
+#include "player.h"
+#include "bullet.h"
+#include "menu.h"
+#include "enemy.h"
 #include "collision.h"
+#include "audio.h"
 
 #define DEBUG 0
-
 
 typedef enum {
     STATE_MENU,
@@ -29,6 +29,7 @@ typedef struct {
     bool started;
     float start_timer;
     EnemyManager enemyManager;
+    AudioManager audioManager;
 } Game;
 
 bool sdl_init(Game* game);
