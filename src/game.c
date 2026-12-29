@@ -103,22 +103,23 @@ void loop(Game* game) {
         switch(game->gameState) {
             case STATE_MENU:
                 //menu_update(game, deltaTime);
-            break;    
+                break;    
 
             case STATE_GAME:
-
-            if (!game->started) {
-                game->start_timer -= deltaTime;
-                if (game->start_timer <= 0.0f) {
-                    game->start_timer = 0.0f;
-                    game->started = true;
-                    enemy_spawn(&game->enemyManager, game->player.position, 200.0f, 3);
-                }
-            }
                 player_update(&game->player, deltaTime);
                 bullet_update(&game->projectileManager, deltaTime, 1280, 720);
-                enemy_update(&game->enemyManager, game->player.position, deltaTime);
-                collision_update(&game->projectileManager, &game->enemyManager);
+
+                if (!game->started) {
+                    game->start_timer -= deltaTime;
+                    if (game->start_timer <= 0.0f) {
+                        game->start_timer = 0.0f;
+                        game->started = true;
+                        enemy_spawn(&game->enemyManager, game->player.position, 200.0f, 3);
+                    }
+                } else {
+                    enemy_update(&game->enemyManager, game->player.position, deltaTime);
+                    collision_update(&game->projectileManager, &game->enemyManager);
+                }
                 break;
             case STATE_PAUSE:
                 // nic

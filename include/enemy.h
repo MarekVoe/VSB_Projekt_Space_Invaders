@@ -30,6 +30,8 @@ typedef struct {
     size_t size;
     size_t capacity;
     SDL_Texture* textures[ENEMY_TYPE_COUNT];
+    float spawn_timer;
+    float spawn_interval;
 } EnemyManager;
 
 void enemy_init(EnemyManager* enemyManager, SDL_Renderer* renderer, size_t capacity);

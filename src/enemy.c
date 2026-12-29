@@ -1,4 +1,5 @@
 #include "../include/enemy.h"
+#include "vector2d.h"
 #include <SDL2/SDL_assert.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_render.h>
@@ -9,6 +10,8 @@ void enemy_init(EnemyManager *enemyManager, SDL_Renderer* renderer, size_t capac
     enemyManager->enemies = (Enemy*)malloc(sizeof(Enemy) * capacity);
     enemyManager->size = 0;
     enemyManager->capacity = capacity;
+    enemyManager->spawn_timer = 0.0f;
+    enemyManager->spawn_interval = 1.5f;
 
     for (size_t i = 0; i < ENEMY_TYPE_COUNT; i++) {
         enemyManager->textures[i] = NULL;
@@ -16,6 +19,33 @@ void enemy_init(EnemyManager *enemyManager, SDL_Renderer* renderer, size_t capac
     enemyManager->textures[ENEMY_BASIC] = IMG_LoadTexture(renderer, "assets/images/T_EnemyShip_Basic.png");
 }
 
+static Vector2D get_random_spawn_pos(int screen_w, int screen_h, float margin) {
+    int edge = rand() % 4;
+    Vector2D pos = {0};
+
+    switch(edge) {
+        case 0: // horni cast obrazovky
+            pos.x = (float)(rand() % screen_w);
+            pos.y = -margin;
+            break;
+
+        case 1: // spdoni cast obrazovky
+            pos.x = (float)(rand() % screen_w);
+            pos.y = screen_h + margin;
+            break;
+
+        case 2: // leva cast
+            pos.x = -margin;
+            pos.y = (float)(rand() % screen_h);
+            break;
+
+        case 3: // prava cast
+            pos.x = screen_w + margin;
+            pos.y = (float)(rand() % screen_h);
+            break;
+    }
+    return pos;
+}
 bool enemy_spawn(EnemyManager *enemyManager, Vector2D pos, float speed, int hp) {
     if (enemyManager->size >= enemyManager->capacity) {
         size_t new_cap = enemyManager->capacity * 2;
@@ -78,6 +108,15 @@ void enemy_render(const EnemyManager *enemyManager, SDL_Renderer *renderer) {
 }
 
 void enemy_update(EnemyManager *enemyManager, Vector2D target_pos, float deltaTime) {
+    enemyManager->spawn_timer += deltaTime;
+    if (enemyManager->spawn_timer >= enemyManager->spawn_interval) {
+        enemyManager->spawn_timer -= enemyManager->spawn_interval;
+
+        Vector2D spawn_pos = get_random_spawn_pos(1280, 720, 50.0f);
+        enemy_spawn(enemyManager, spawn_pos, 100.0f, 3);
+    }
+
+
     for (size_t i = 0; i < enemyManager->size;) {
         Enemy* enemy = &enemyManager->enemies[i];
         if (!enemy->active) {
