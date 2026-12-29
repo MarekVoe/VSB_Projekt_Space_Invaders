@@ -12,6 +12,7 @@ typedef struct {
     float angle;
     bool active;
     int damage;
+    int radius;
 } Projectile;
 
 typedef struct {

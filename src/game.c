@@ -27,7 +27,7 @@ bool sdl_init(Game* game) {
 
     game->renderer = SDL_CreateRenderer(game->window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 
-    menu_init(&game->menu, game->renderer, "assets/fonts/font.ttf", 1280, 720);
+    
     game->gameState = STATE_GAME;
     game->started = false;
     game->start_timer = 3.0f;
@@ -38,6 +38,8 @@ bool sdl_init(Game* game) {
 
     // Pocatecni init pole nepratel
     enemy_init(&game->enemyManager, game->renderer, 32);
+
+    menu_init(&game->menu, game->renderer, "assets/fonts/font.ttf", 1280, 720);
 
     if (game->renderer == NULL) {
         SDL_DestroyWindow(game->window);
@@ -87,14 +89,6 @@ void loop(Game* game) {
 
                 case STATE_GAME:
                     player_handle_event(&game->player, &game->event, &game->projectileManager);
-                    if (!game->started) {
-                        game->start_timer -= deltaTime;
-                        if (game->start_timer <= 0.0f) {
-                            game->start_timer = 0.0f;
-                            game->started = true;
-                            enemy_spawn(&game->enemyManager, game->player.position, 200.0f, 1);
-                        }
-                    }
                 break;
                 
                 case STATE_PAUSE:
@@ -114,10 +108,20 @@ void loop(Game* game) {
             break;    
 
             case STATE_GAME:
+
+            if (!game->started) {
+                game->start_timer -= deltaTime;
+                if (game->start_timer <= 0.0f) {
+                    game->start_timer = 0.0f;
+                    game->started = true;
+                    enemy_spawn(&game->enemyManager, game->player.position, 200.0f, 1);
+                }
+            }
                 player_update(&game->player, deltaTime);
                 bullet_update(&game->projectileManager, deltaTime, 1280, 720);
                 enemy_update(&game->enemyManager, game->player.position, deltaTime);
-            break;
+                collision_update(&game->projectileManager, &game->enemyManager);
+                break;
             case STATE_PAUSE:
                 // nic
             break;

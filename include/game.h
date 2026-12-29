@@ -6,6 +6,7 @@
 #include "../include/bullet.h"
 #include "../include/menu.h"
 #include "../include/enemy.h"
+#include "collision.h"
 
 #define DEBUG 0
 

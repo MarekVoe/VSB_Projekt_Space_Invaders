@@ -1,0 +1,58 @@
+#include "../include/collision.h"
+
+bool collision_circle_circle(Vector2D pos_one, float radius_one, Vector2D pos_two, float radius_two) {
+    float dX = pos_one.x - pos_two.x;
+    float dY = pos_one.y - pos_two.y;
+
+    float distance = sqrtf(dX * dX + dY * dY);
+    float r_sum = radius_one + radius_two;
+
+    if (distance <= r_sum) {
+        fprintf(stdout, "collision \n");
+        return true;
+    } else {
+        return false;
+    }
+}
+
+bool collision_projectile_enemy(Projectile *projectile, Enemy *enemy) {
+    if (!projectile->active) {
+        return false;
+    }
+
+    if (!enemy->active) {
+        return false;
+    }
+
+    Vector2D enemy_center = {
+        enemy->position.x + enemy->size.x * 0.5f,
+        enemy->position.y + enemy->size.y * 0.5f
+    };
+
+    return collision_circle_circle(projectile->position, projectile->radius, enemy_center, enemy->radius);
+}
+
+void collision_update(ProjectileManager* projectileManager, EnemyManager* enemyManager) {
+    for (size_t i = 0; i < projectileManager->size; i++) { 
+           Projectile* projectile = &projectileManager->projectiles[i];
+            if (!projectile->active) {
+                projectileManager->projectiles[i] = projectileManager->projectiles[projectileManager->size - 1];
+                projectileManager->size--;
+                continue;
+            }
+
+            for (size_t j = 0; j < enemyManager->size; j++) {
+                Enemy* enemy = &enemyManager->enemies[j];
+                if (collision_projectile_enemy(projectile, enemy)) {
+                    printf("KOLIZE [%zu]: pos=(%.1f, %.1f) vel=(%.1f, %.1f)\n",
+                            i, projectile->position.x, projectile->position.y,
+                            projectile->velocity.x, projectile->velocity.y);
+
+                    projectile->active = false;
+
+                    break;
+            }
+        }
+    }
+}
+

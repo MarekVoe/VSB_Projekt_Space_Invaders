@@ -32,8 +32,13 @@ void bullet_spawn(ProjectileManager *projectileManager, Vector2D pos, float spee
     projectile->active = true;
     projectile->velocity.x = cosf(angle) * speed;
     projectile->velocity.y = sinf(angle) * speed;
+    projectile->radius = 6;
 
     projectileManager->size++;
+
+    printf("SPAWN [%zu]: pos=(%.1f, %.1f) vel=(%.1f, %.1f) angle=%.2f\n",
+       projectileManager->size, pos.x, pos.y,
+       projectile->velocity.x, projectile->velocity.y, angle);
 }
 
 void bullet_render(const ProjectileManager *projectileManager, SDL_Renderer* renderer) {
@@ -61,7 +66,12 @@ void bullet_render(const ProjectileManager *projectileManager, SDL_Renderer* ren
 void bullet_update(ProjectileManager *projectileManager, float deltaTime, int screen_w, int screen_h) {
     for (size_t i = 0; i < projectileManager->size;) {
         Projectile* projectile = &projectileManager->projectiles[i];
-        
+
+        if (!projectile->active) {
+            projectileManager->projectiles[i] = projectileManager->projectiles[projectileManager->size - 1];
+            projectileManager->size--;
+            continue;
+        }
 
         // TODO: Bullet drop
         projectile->position.x += projectile->velocity.x * deltaTime;

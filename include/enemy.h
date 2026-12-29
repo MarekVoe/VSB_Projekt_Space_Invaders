@@ -20,6 +20,7 @@ typedef struct {
     float angle;
     float fire_timer;
     int hp;
+    int radius; // Pro kolize
     bool active;
 } Enemy;
 

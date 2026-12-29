@@ -39,6 +39,7 @@ bool enemy_spawn(EnemyManager *enemyManager, Vector2D pos, float speed, int hp) 
     enemy->fire_timer = 2.0f;
     enemy->type = ENEMY_BASIC;
     enemy->angle = 0.0f;
+    enemy->radius = 30;
     enemyManager->size++;
     fprintf(stdout, "Enemy spawned at: [%.2f, %.2f] \n", enemy->position.x, enemy->position.y);
     return true;
@@ -46,9 +47,6 @@ bool enemy_spawn(EnemyManager *enemyManager, Vector2D pos, float speed, int hp) 
 
 void enemy_render(const EnemyManager *enemyManager, SDL_Renderer *renderer) {
     SDL_SetRenderDrawColor(renderer, 255, 255, 0, 255);
-
-    int width = 64;
-    int height = 64;
 
     for (size_t i = 0; i < enemyManager->size; i++) {
         Enemy* enemy = &enemyManager->enemies[i];
@@ -81,11 +79,15 @@ void enemy_update(EnemyManager *enemyManager, Vector2D target_pos, float deltaTi
         float dY = target_pos.y - enemy->position.y;
 
         float distance = sqrtf(dX * dX + dY * dY);
-
+        float offset = 200.0f;
+        
         if (distance > 0.0f) {
+            enemy->angle = atan2f(dY, dX) * (180.0f / M_PI) + 90.0f;
+        }
+        
+        if (distance > offset) {
             enemy->position.x += (dX / distance) * enemy->speed * deltaTime;
             enemy->position.y += (dY / distance) * enemy->speed * deltaTime;
-            enemy->angle = atan2f(dY, dX) * (180.0f / M_PI) + 90.0f;
         }
     }
 }
