@@ -1,5 +1,7 @@
 #include "game.h"
 #include "audio.h"
+#include "ui.h"
+#include "upgrade.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_render.h>
 #include <SDL2/SDL_mixer.h>
@@ -19,8 +21,6 @@ bool sdl_init(Game* game) {
         SDL_WINDOW_SHOWN
     );
 
-    TTF_Init();
-
     game->renderer = SDL_CreateRenderer(game->window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     
     game->gameState = STATE_GAME;
@@ -30,10 +30,10 @@ bool sdl_init(Game* game) {
 
     bullet_init(&game->projectileManager, 32);
     enemy_init(&game->enemyManager, game->renderer, 32);
-    menu_init(&game->menu, game->renderer, "assets/fonts/font.ttf", SCREEN_W, SCREEN_H);
     audio_init(&game->audioManager);
     audio_load(&game->audioManager);
     ui_init(game->renderer);
+    upgrade_init(&game->upgradeManager, game->renderer);
 
     if (game->renderer == NULL) {
         SDL_DestroyWindow(game->window);
@@ -88,6 +88,14 @@ void loop(Game* game) {
                 case STATE_PAUSE:
                 // pause_handle_event(game, &game->event);
                 break;
+                case STATE_GAME_OVER:
+                    if (game->event.type == SDL_KEYDOWN && game->event.key.keysym.sym == SDLK_r) {
+                        game_reset(game);
+                    }
+                break;
+                case STATE_UPGRADE:
+
+                break;
             }
         }
         #if DEBUG == 1
@@ -117,6 +125,9 @@ void loop(Game* game) {
                     }
                 } else {
                     enemy_update(&game->enemyManager, &game->projectileManager, game->player.position, deltaTime);
+                    if (upgrade_update(&game->upgradeManager, &game->player, deltaTime, SCREEN_W, SCREEN_H)) {
+                        game->gameState = STATE_UPGRADE;
+                    }
                     game->player.score += collision_update(&game->audioManager, &game->projectileManager, &game->enemyManager, &game->player);
                     game->elapsed_time += (float)deltaTime;
                 }
@@ -137,7 +148,7 @@ void loop(Game* game) {
         
         switch(game->gameState) {
             case STATE_MENU:
-                menu_render(&game->menu, game->renderer);
+                // menu_render(&game->menu, game->renderer);
             break;    
 
             case STATE_GAME:
@@ -145,9 +156,18 @@ void loop(Game* game) {
                 bullet_render(&game->projectileManager, game->renderer);
                 enemy_render(&game->enemyManager, game->renderer);
                 ui_render(game->renderer, game->player.score, game->player.health, game->player.max_health, game->elapsed_time);
+                upgrade_render_pickup(&game->upgradeManager, game->renderer);
+            break;
+
+            case STATE_GAME_OVER:
+                ui_render_game_over(game->renderer, game->player.score, game->elapsed_time, deltaTime);
             break;
             case STATE_PAUSE:
                 // pause_menu_render();
+            break;
+
+            case STATE_UPGRADE:
+            upgrade_render_cards(&game->upgradeManager, game->renderer, SCREEN_W, SCREEN_H);
             break;
     }
         SDL_RenderPresent(game->renderer);
@@ -161,4 +181,21 @@ void loop(Game* game) {
     SDL_DestroyWindow(game->window);
     Mix_CloseAudio();
     SDL_Quit();
+}
+
+void game_reset(Game* game) {
+    game->player.max_health = 3;
+    game->player.health = game->player.max_health;
+    game->player.score = 0;
+    game->player.position.x = SCREEN_W / 2.0f - game->player.size.x * 0.5f;
+    game->player.position.y = SCREEN_H / 2.0f - game->player.size.y * 0.5f;
+
+    game->enemyManager.size = 0;
+    game->enemyManager.spawn_timer = 0.0f;
+
+    game->projectileManager.size = 0;
+    game->elapsed_time = 0.0f;
+    game->start_timer = 3.0f;
+    game->started = false;
+    game->gameState = STATE_GAME;
 }

@@ -5,7 +5,6 @@
 
 #include "player.h"
 #include "bullet.h"
-#include "menu.h"
 #include "enemy.h"
 #include "collision.h"
 #include "audio.h"
@@ -21,7 +20,8 @@ typedef enum {
     STATE_MENU,
     STATE_GAME,
     STATE_GAME_OVER,
-    STATE_PAUSE
+    STATE_PAUSE,
+    STATE_UPGRADE
 } GameState;
 
 typedef struct {
@@ -32,7 +32,6 @@ typedef struct {
     Player player;
     GameState gameState;
     ProjectileManager projectileManager;
-    Menu menu;
     bool started;
     float start_timer;
     EnemyManager enemyManager;
@@ -43,5 +42,6 @@ typedef struct {
 
 bool sdl_init(Game* game);
 void loop(Game* game);
+void game_reset(Game* game);
 
 #endif
