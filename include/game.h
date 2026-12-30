@@ -8,8 +8,12 @@
 #include "enemy.h"
 #include "collision.h"
 #include "audio.h"
+#include "ui.h"
 
 #define DEBUG 0
+
+#define SCREEN_W 1280
+#define SCREEN_H 720
 
 typedef enum {
     STATE_MENU,
@@ -30,6 +34,7 @@ typedef struct {
     float start_timer;
     EnemyManager enemyManager;
     AudioManager audioManager;
+    float elapsed_time;
 } Game;
 
 bool sdl_init(Game* game);

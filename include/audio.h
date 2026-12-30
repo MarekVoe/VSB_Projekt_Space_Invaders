@@ -5,6 +5,7 @@
 
 typedef enum {
     SOUND_SHOOT,
+    SOUND_HIT,
     SOUND_COUNT
 } SoundEffect;
 

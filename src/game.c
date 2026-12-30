@@ -14,19 +14,19 @@ bool sdl_init(Game* game) {
         "Space Invaders 2.0",     
         100,
         100,
-        1280,
-        720,
+        SCREEN_W,
+        SCREEN_H,
         SDL_WINDOW_SHOWN
     );
 
     TTF_Init();
 
     game->renderer = SDL_CreateRenderer(game->window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
-
     
     game->gameState = STATE_GAME;
     game->started = false;
     game->start_timer = 3.0f;
+    game->elapsed_time = 0.0f;
 
 
     // Pocatecni init pole projektilu 
@@ -35,9 +35,10 @@ bool sdl_init(Game* game) {
     // Pocatecni init pole nepratel
     enemy_init(&game->enemyManager, game->renderer, 32);
 
-    menu_init(&game->menu, game->renderer, "assets/fonts/font.ttf", 1280, 720);
+    menu_init(&game->menu, game->renderer, "assets/fonts/font.ttf", SCREEN_W, SCREEN_H);
     audio_init(&game->audioManager);
     audio_load(&game->audioManager);
+    ui_init(game->renderer);
 
     if (game->renderer == NULL) {
         SDL_DestroyWindow(game->window);
@@ -107,18 +108,18 @@ void loop(Game* game) {
 
             case STATE_GAME:
                 player_update(&game->player, deltaTime);
-                bullet_update(&game->projectileManager, deltaTime, 1280, 720);
+                bullet_update(&game->projectileManager, deltaTime, SCREEN_W, SCREEN_H);
 
                 if (!game->started) {
                     game->start_timer -= deltaTime;
                     if (game->start_timer <= 0.0f) {
                         game->start_timer = 0.0f;
-                        game->started = true;
-                        enemy_spawn(&game->enemyManager, game->player.position, 200.0f, 3);
+                        game->started = true; 
                     }
                 } else {
                     enemy_update(&game->enemyManager, game->player.position, deltaTime);
-                    collision_update(&game->projectileManager, &game->enemyManager);
+                    game->player.score += collision_update(&game->audioManager, &game->projectileManager, &game->enemyManager);
+                    game->elapsed_time += (float)deltaTime;
                 }
                 break;
             case STATE_PAUSE:
@@ -140,6 +141,7 @@ void loop(Game* game) {
                 player_render(&game->player, game->renderer);
                 bullet_render(&game->projectileManager, game->renderer);
                 enemy_render(&game->enemyManager, game->renderer);
+                ui_render(game->renderer, game->player.score, game->player.health, game->player.max_health, game->elapsed_time);
             break;
             case STATE_PAUSE:
                 // TODO
@@ -150,6 +152,7 @@ void loop(Game* game) {
     player_destroy(&game->player);
     bullet_free(&game->projectileManager);
     enemy_free(&game->enemyManager);
+    ui_free();
 
     SDL_DestroyRenderer(game->renderer);
     SDL_DestroyWindow(game->window);

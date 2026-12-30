@@ -1,4 +1,5 @@
 #include "../include/collision.h"
+#include "audio.h"
 
 bool collision_circle_circle(Vector2D pos_one, float radius_one, Vector2D pos_two, float radius_two) {
     float dX = pos_one.x - pos_two.x;
@@ -31,7 +32,9 @@ bool collision_projectile_enemy(Projectile *projectile, Enemy *enemy) {
     return collision_circle_circle(projectile->position, projectile->radius, enemy_center, enemy->radius);
 }
 
-void collision_update(ProjectileManager* projectileManager, EnemyManager* enemyManager) {
+int collision_update(AudioManager* audioManager, ProjectileManager* projectileManager, EnemyManager* enemyManager) {
+    int score_gained = 0;
+
     for (size_t i = 0; i < projectileManager->size; i++) { 
            Projectile* projectile = &projectileManager->projectiles[i];
             if (!projectile->active) {
@@ -52,13 +55,16 @@ void collision_update(ProjectileManager* projectileManager, EnemyManager* enemyM
                 projectile->active = false;
                 enemy->hit_timer = 0.1f;
                 enemy->hp -= projectile->damage;
+                audio_play_sound(audioManager, SOUND_HIT);
 
                 if (enemy->hp <= 0) {
                     enemy->active = false;
+                    score_gained += 50;
                 }
                 break;
             }
         }
     }
+    return score_gained;
 }
 

@@ -12,6 +12,8 @@ void player_init(Player* player, SDL_Renderer* renderer, const float start_x, co
     player->speed = 300.0f;
     player->texture = NULL;
     player->score = 0;
+    player->health = 3;
+    player->max_health = 3;
 
     SDL_Surface* surface = IMG_Load("assets/images/T_PlayerShip.png");
     if (surface == NULL) {

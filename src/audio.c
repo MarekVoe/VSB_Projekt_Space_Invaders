@@ -3,6 +3,13 @@
 #include <stdbool.h>
 #include <stdio.h>
 
+
+// asi by bylo lepsi to nacitat ze souboru...
+static const char* SOUND_PATHS[SOUND_COUNT] = {
+    [SOUND_SHOOT] = "assets/sounds/player_shoot.ogg",
+    [SOUND_HIT] = "assets/sounds/hit.ogg",
+};
+
 bool audio_init(AudioManager* audioManager) {
     if (!audioManager) return false;
      
@@ -26,17 +33,20 @@ bool audio_init(AudioManager* audioManager) {
 bool audio_load(AudioManager *audioManager) {
     if (!audioManager) return false;
 
-    Mix_Chunk* shoot_chunk = Mix_LoadWAV("assets/sounds/player_shoot.ogg");
-    if (!shoot_chunk) {
-        fprintf(stderr, "Nepodarilo se nacist player_shoot.ogg: %s \n", Mix_GetError());
+    for (size_t i = 0; i < SOUND_COUNT; i++) {
+        Mix_Chunk* chunk = Mix_LoadWAV(SOUND_PATHS[i]); 
+    if (!chunk) {
+        fprintf(stderr, "Nepodarilo se nacist %s: %s \n",SOUND_PATHS[i], Mix_GetError());
         return false;
     }
 
-    audioManager->sounds[SOUND_SHOOT].chunk = shoot_chunk;
-    audioManager->sounds[SOUND_SHOOT].loaded = true;
+    audioManager->sounds[i].chunk = chunk;
+    audioManager->sounds[i].loaded = true;
+    audioManager->sounds[i].type = i;
 
     Mix_VolumeChunk(audioManager->sounds[SOUND_SHOOT].chunk, audioManager->sfx_volume);
 
+    }
     return true;
 }
 

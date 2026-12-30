@@ -14,6 +14,8 @@ typedef struct {
     float speed;
     float angle;
     SDL_Texture* texture;
+    int health;
+    int max_health;
     int score;
 } Player;
 

@@ -73,7 +73,6 @@ void bullet_update(ProjectileManager *projectileManager, float deltaTime, int sc
             continue;
         }
 
-        // TODO: Bullet drop
         projectile->position.x += projectile->velocity.x * deltaTime;
         projectile->position.y += projectile->velocity.y * deltaTime;
 
