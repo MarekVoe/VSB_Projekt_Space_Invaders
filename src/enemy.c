@@ -1,4 +1,5 @@
 #include "../include/enemy.h"
+#include "bullet.h"
 #include "vector2d.h"
 #include <SDL2/SDL_assert.h>
 #include <SDL2/SDL_image.h>
@@ -66,7 +67,8 @@ bool enemy_spawn(EnemyManager *enemyManager, Vector2D pos, float speed, int hp) 
     enemy->hp = hp;
     enemy->speed = speed;
     enemy->position = pos;
-    enemy->fire_timer = 2.0f;
+    enemy->shoot_timer = 0.0f;
+    enemy->shoot_cooldown = 1.5f;
     enemy->type = ENEMY_BASIC;
     enemy->angle = 0.0f;
     enemy->radius = 30;
@@ -107,7 +109,7 @@ void enemy_render(const EnemyManager *enemyManager, SDL_Renderer *renderer) {
     }
 }
 
-void enemy_update(EnemyManager *enemyManager, Vector2D target_pos, float deltaTime) {
+void enemy_update(EnemyManager *enemyManager, ProjectileManager* projectileManager, Vector2D target_pos, float deltaTime) {
     enemyManager->spawn_timer += deltaTime;
     if (enemyManager->spawn_timer >= enemyManager->spawn_interval) {
         enemyManager->spawn_timer -= enemyManager->spawn_interval;
@@ -145,6 +147,19 @@ void enemy_update(EnemyManager *enemyManager, Vector2D target_pos, float deltaTi
             if (enemy->hit_timer < 0.0f) {
                 enemy->hit_timer = 0.0f;
             }
+        }
+
+        enemy->shoot_timer += deltaTime;
+        if (enemy->shoot_timer >= enemy->shoot_cooldown) {
+            enemy->shoot_timer = 0.0f;
+
+            float angle_rad = atan2f(dY, dX);
+            Vector2D enemy_center = {
+                enemy->position.x + enemy->size.x * 0.5f,
+                enemy->position.y + enemy->size.y * 0.5f
+            };
+
+            bullet_spawn(projectileManager, enemy_center, 300.0f, angle_rad, 1, INSTIGATOR_ENEMY);
         }
         i++;
     }

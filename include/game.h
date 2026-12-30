@@ -2,6 +2,7 @@
 #define GAME_HEADER_H
 #include <SDL2/SDL.h>
 #include <stdbool.h>
+
 #include "player.h"
 #include "bullet.h"
 #include "menu.h"
@@ -19,6 +20,7 @@
 typedef enum {
     STATE_MENU,
     STATE_GAME,
+    STATE_GAME_OVER,
     STATE_PAUSE
 } GameState;
 

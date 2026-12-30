@@ -1,4 +1,5 @@
 #include "../include/bullet.h"
+#include "SDL_render.h"
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -9,7 +10,7 @@ void bullet_init(ProjectileManager* projectileManager, size_t capacity) {
     projectileManager->capacity = capacity;
 }
 
-void bullet_spawn(ProjectileManager *projectileManager, Vector2D pos, float speed, float angle, int damage) {
+void bullet_spawn(ProjectileManager *projectileManager, Vector2D pos, float speed, float angle, int damage, Instigator instigator) {
     // HODINU JSEM NAD TIMHLE SEDEL, PROTOZE MI TO EXTREMNE LAGOVALO PO CHVILCE STRILENI. JENOM ABYCH ZJISTIL, ZE TO POROVNAVANI MAM OTOCENY...
     // Zacinam se citit jako R* devs, kdyz psali nonsense commenty do kodu
     if (projectileManager->size >= projectileManager->capacity) {
@@ -33,6 +34,7 @@ void bullet_spawn(ProjectileManager *projectileManager, Vector2D pos, float spee
     projectile->velocity.x = cosf(angle) * speed;
     projectile->velocity.y = sinf(angle) * speed;
     projectile->radius = 6;
+    projectile->instigator = instigator;
 
     projectileManager->size++;
     
@@ -42,8 +44,7 @@ void bullet_spawn(ProjectileManager *projectileManager, Vector2D pos, float spee
 }
 
 void bullet_render(const ProjectileManager *projectileManager, SDL_Renderer* renderer) {
-    SDL_SetRenderDrawColor(renderer, 255, 255, 0, 255);
-    
+   
     int width = 6;
     int height = 6;
 
@@ -51,6 +52,12 @@ void bullet_render(const ProjectileManager *projectileManager, SDL_Renderer* ren
         Projectile* projectile = &projectileManager->projectiles[i];
         if (!projectile->active) {
             continue;
+        }
+
+        if (projectile->instigator == INSTIGATOR_ENEMY) {
+            SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);    
+        } else  {
+            SDL_SetRenderDrawColor(renderer, 255, 255, 0, 255);
         }
 
         SDL_Rect rect = {

@@ -1,5 +1,6 @@
 #include "../include/collision.h"
 #include "audio.h"
+#include "vector2d.h"
 
 bool collision_circle_circle(Vector2D pos_one, float radius_one, Vector2D pos_two, float radius_two) {
     float dX = pos_one.x - pos_two.x;
@@ -32,7 +33,7 @@ bool collision_projectile_enemy(Projectile *projectile, Enemy *enemy) {
     return collision_circle_circle(projectile->position, projectile->radius, enemy_center, enemy->radius);
 }
 
-int collision_update(AudioManager* audioManager, ProjectileManager* projectileManager, EnemyManager* enemyManager) {
+int collision_update(AudioManager* audioManager, ProjectileManager* projectileManager, EnemyManager* enemyManager, Player* player) {
     int score_gained = 0;
 
     for (size_t i = 0; i < projectileManager->size; i++) { 
@@ -42,7 +43,8 @@ int collision_update(AudioManager* audioManager, ProjectileManager* projectileMa
                 projectileManager->size--;
                 continue;
             }
-
+            
+            if (projectile->instigator == INSTIGATOR_PLAYER) {
             for (size_t j = 0; j < enemyManager->size; j++) {
                 Enemy* enemy = &enemyManager->enemies[j];
                 if (collision_projectile_enemy(projectile, enemy)) {
@@ -62,6 +64,19 @@ int collision_update(AudioManager* audioManager, ProjectileManager* projectileMa
                     score_gained += 50;
                 }
                 break;
+                }
+            }
+        } else if (projectile->instigator == INSTIGATOR_ENEMY) {
+            Vector2D player_center = {
+                player->position.x + player->size.x * 0.5f,
+                player->position.y + player->size.y * 0.5f
+            };
+            float player_radius = player->size.x * 0.4f;
+
+            if (collision_circle_circle(projectile->position, projectile->radius, player_center, player_radius)) {
+                projectile->active = false;
+                player->health -= projectile->damage;
+                audio_play_sound(audioManager, SOUND_HIT);
             }
         }
     }

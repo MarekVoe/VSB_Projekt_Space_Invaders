@@ -1,4 +1,4 @@
-#include "../include/game.h"
+#include "game.h"
 #include "audio.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_render.h>
@@ -28,13 +28,8 @@ bool sdl_init(Game* game) {
     game->start_timer = 3.0f;
     game->elapsed_time = 0.0f;
 
-
-    // Pocatecni init pole projektilu 
     bullet_init(&game->projectileManager, 32);
-
-    // Pocatecni init pole nepratel
     enemy_init(&game->enemyManager, game->renderer, 32);
-
     menu_init(&game->menu, game->renderer, "assets/fonts/font.ttf", SCREEN_W, SCREEN_H);
     audio_init(&game->audioManager);
     audio_load(&game->audioManager);
@@ -95,7 +90,6 @@ void loop(Game* game) {
                 break;
             }
         }
-        // FPS DEBUG
         #if DEBUG == 1
         fprintf(stdout, "FPS: %.2f\n", 1 / deltaTime);
         #endif
@@ -110,6 +104,11 @@ void loop(Game* game) {
                 player_update(&game->player, deltaTime);
                 bullet_update(&game->projectileManager, deltaTime, SCREEN_W, SCREEN_H);
 
+                if (game->player.health <= 0) {
+                    game->player.health = 0;
+                    game->gameState = STATE_GAME_OVER;
+                }
+
                 if (!game->started) {
                     game->start_timer -= deltaTime;
                     if (game->start_timer <= 0.0f) {
@@ -117,13 +116,17 @@ void loop(Game* game) {
                         game->started = true; 
                     }
                 } else {
-                    enemy_update(&game->enemyManager, game->player.position, deltaTime);
-                    game->player.score += collision_update(&game->audioManager, &game->projectileManager, &game->enemyManager);
+                    enemy_update(&game->enemyManager, &game->projectileManager, game->player.position, deltaTime);
+                    game->player.score += collision_update(&game->audioManager, &game->projectileManager, &game->enemyManager, &game->player);
                     game->elapsed_time += (float)deltaTime;
                 }
                 break;
             case STATE_PAUSE:
-                // nic
+                //pause_menu_update();
+            break;
+
+            case STATE_GAME_OVER:
+
             break;
         }
         
@@ -144,7 +147,7 @@ void loop(Game* game) {
                 ui_render(game->renderer, game->player.score, game->player.health, game->player.max_health, game->elapsed_time);
             break;
             case STATE_PAUSE:
-                // TODO
+                // pause_menu_render();
             break;
     }
         SDL_RenderPresent(game->renderer);

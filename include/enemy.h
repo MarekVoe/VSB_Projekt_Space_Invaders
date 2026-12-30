@@ -17,8 +17,9 @@ typedef struct {
     Vector2D velocity;
     Vector2D size;
     float speed;
-    float angle;
-    float fire_timer;
+    float angle; 
+    float shoot_timer;
+    float shoot_cooldown;
     int hp;
     int radius; // Pro kolize
     bool active;
@@ -37,7 +38,7 @@ typedef struct {
 void enemy_init(EnemyManager* enemyManager, SDL_Renderer* renderer, size_t capacity);
 void enemy_free(EnemyManager* enemyManager);
 bool enemy_spawn(EnemyManager* enemyManager, Vector2D pos, float speed, int hp);
-void enemy_update(EnemyManager* enemyManager, Vector2D target_pos, float deltaTime);
+void enemy_update(EnemyManager* enemyManager, ProjectileManager* projectileManager, Vector2D target_pos, float deltaTime);
 void enemy_render(const EnemyManager* enemyManager, SDL_Renderer* renderer);
 
 #endif

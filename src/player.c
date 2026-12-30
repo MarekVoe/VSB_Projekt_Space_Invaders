@@ -1,5 +1,5 @@
-#include "../include/player.h"
-#include "../include/bullet.h"
+#include "player.h"
+#include "bullet.h"
 #include "audio.h"
 #include <SDL2/SDL_mixer.h>
 #include <math.h>
@@ -38,7 +38,7 @@ void player_handle_event(Player* player, SDL_Event* event, ProjectileManager* pr
                 center_y + sinf(angle_rad) * offset
             };
  
-            bullet_spawn(projectileManager, spawn_pos, 500.0f, angle_rad, 1);
+            bullet_spawn(projectileManager, spawn_pos, 500.0f, angle_rad, 1, INSTIGATOR_PLAYER);
             
             audio_play_sound(audioManager, SOUND_SHOOT);
         }
