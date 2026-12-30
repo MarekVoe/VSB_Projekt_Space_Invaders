@@ -9,6 +9,7 @@
 #include "collision.h"
 #include "audio.h"
 #include "ui.h"
+#include "upgrade.h"
 
 #define DEBUG 0
 
@@ -35,6 +36,7 @@ typedef struct {
     EnemyManager enemyManager;
     AudioManager audioManager;
     float elapsed_time;
+    UpgradeManager upgradeManager;
 } Game;
 
 bool sdl_init(Game* game);

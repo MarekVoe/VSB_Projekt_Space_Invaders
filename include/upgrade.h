@@ -1,6 +1,10 @@
 #ifndef UPGRADE_HEADER_H
 #define UPGRADE_HEADER_H
 #include <SDL2/SDL.h>
+#include <stdbool.h>
+#include "vector2d.h"
+
+#define UPGRADE_COUNT 6
 
 typedef enum {
   RARITY_COMMON, 
@@ -26,13 +30,20 @@ typedef struct {
 } Upgrade;
 
 typedef struct {
-    
+   Upgrade upgradePool[UPGRADE_COUNT];
+   Upgrade offered[3];
+   SDL_Rect card_rects[3];
+
+    Vector2D pickup_pos;
+    float pickup_radius;
+    bool pickup_active;
+    float spawn_timer;
+    float spawn_interval;
+
 } UpgradeManager;
 
 
 float get_drop_chance_by_rarity(Rarity rarity);
 void upgrade_init(UpgradeManager* upgradeManager);
-
-
 
 #endif
