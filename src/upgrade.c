@@ -78,19 +78,23 @@ void upgrade_roll_offers(UpgradeManager *upgradeManager) {
 void upgrade_apply(Upgrade* upgrade, Player* player) {
     switch(upgrade->type) {
         case UPGRADE_DAMAGE:
-
+            player->damage *= 1.2f;
         break;
 
         case UPGRADE_HEALTH:
-
+            player->max_health += 1;
+            player->health += 1;
+            if (player->health > player->max_health) {
+                player->health = player->max_health;
+            }
         break;
 
         case UPGRADE_SPEED:
-
+            player->speed += 50.0f;
         break;
 
         case UPGRADE_COMPILER_OF_HEAVEN:
-
+            player->has_compiler_shield = true;
         break;
 
         case UPGRADE_BOUNCE_PROJECTILE:

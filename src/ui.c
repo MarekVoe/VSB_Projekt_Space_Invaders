@@ -7,7 +7,8 @@
 #include <stdio.h>
 
 static TTF_Font* global_font = NULL;
-static TTF_Font* title_font  = NULL;
+static TTF_Font* game_over_title_font  = NULL;
+static TTF_Font* title_font = NULL;
 
 static void render_text(SDL_Renderer* renderer, TTF_Font* font, const char* text, int x, int y, SDL_Color color, bool centered) {
     if (font == NULL || text == NULL) return;
@@ -41,9 +42,10 @@ void ui_init(SDL_Renderer *renderer) {
     }
 
     global_font = TTF_OpenFont("assets/fonts/font.ttf", 12);
-    title_font  = TTF_OpenFont("assets/fonts/font.ttf", 48);
+    game_over_title_font  = TTF_OpenFont("assets/fonts/font.ttf", 48);
+    title_font = TTF_OpenFont("assets/fonts/font.ttf", 50);
 
-    if (global_font == NULL || title_font == NULL) {
+    if (global_font == NULL || game_over_title_font == NULL || title_font == NULL) {
         fprintf(stderr, "TTF_OpenFont error: %s\n", TTF_GetError());
         return;
     }
@@ -54,9 +56,9 @@ void ui_free() {
         TTF_CloseFont(global_font);
         global_font = NULL;
     }
-    if (title_font != NULL) {
-        TTF_CloseFont(title_font);
-        title_font = NULL;
+    if (game_over_title_font != NULL) {
+        TTF_CloseFont(game_over_title_font);
+        game_over_title_font = NULL;
     }
     TTF_Quit();
 }
@@ -82,13 +84,13 @@ void ui_render(SDL_Renderer *renderer, int score, int health, int max_health, fl
 
 void ui_render_game_over(SDL_Renderer *renderer, int score, float elapsedTime, float deltaTime) {
     (void)deltaTime;
-    if (global_font == NULL || title_font == NULL) return;
+    if (global_font == NULL || game_over_title_font == NULL) return;
 
     SDL_Color redColor   = {255, 0, 0, 255};
     SDL_Color whiteColor = {255, 255, 255, 255};
     char buffer[64];
 
-    render_text(renderer, title_font, "GAME OVER !", 1280 / 2, 280, redColor, true);
+    render_text(renderer, game_over_title_font, "GAME OVER !", 1280 / 2, 280, redColor, true);
 
     snprintf(buffer, sizeof(buffer), "Score: %d", score);
     render_text(renderer, global_font, buffer, 1280 / 2, 360, whiteColor, true);
@@ -125,6 +127,10 @@ void ui_render_upgrade_cards(UpgradeManager *upgradeManager, SDL_Renderer *rende
 
         if (texture != NULL) {
             SDL_RenderCopy(renderer, texture, NULL, &draw_rect);
+            int center_x = draw_rect.x + draw_rect.w / 2;
+            SDL_Color whiteColor = {255,255,255,255};
+            render_text(renderer, global_font, upgrade->name, center_x, draw_rect.y + 45, whiteColor, true);
+            render_text(renderer, global_font, upgrade->description, center_x, draw_rect.y + 180, whiteColor, true);
         } else {
             SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
             SDL_RenderFillRect(renderer, &draw_rect);
@@ -153,3 +159,10 @@ void ui_update_upgrade_cards(UpgradeManager *upgradeManager, float deltaTime) {
         upgradeManager->card_scales[i] += (target_scale - upgradeManager->card_scales[i]) * transition;
     }
 }
+
+void ui_render_main_menu(SDL_Renderer *renderer, float deltaTime) {
+    SDL_Color whiteColor = {255, 255, 255, 255};
+
+    render_text(renderer, title_font, "Space Invaders 2.0", 1280 / 2, 180, whiteColor, true);
+}
+

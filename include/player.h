@@ -14,9 +14,13 @@ typedef struct {
     float speed;
     float angle;
     SDL_Texture* texture;
-    int health;
+    float health;
     int max_health;
     int score;
+    float damage;
+    float shield_angle;
+    bool has_compiler_shield;
+    SDL_Texture* shieldTexture;
 } Player;
 
 void player_init(Player* player, SDL_Renderer* renderer, const float start_x, const float start_y);

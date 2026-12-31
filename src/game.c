@@ -1,4 +1,6 @@
 #include "game.h"
+#include "SDL_events.h"
+#include "SDL_keycode.h"
 #include "audio.h"
 #include "ui.h"
 #include "upgrade.h"
@@ -23,7 +25,7 @@ bool sdl_init(Game* game) {
 
     game->renderer = SDL_CreateRenderer(game->window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     
-    game->gameState = STATE_GAME;
+    game->gameState = STATE_MENU;
     game->started = false;
     game->start_timer = 3.0f;
     game->elapsed_time = 0.0f;
@@ -78,7 +80,9 @@ void loop(Game* game) {
             // ---- EVENT SWITCH ----
             switch(game->gameState) {
                 case STATE_MENU:
-                    // menu_handle_event(game, &game->event);
+                    if (game->event.type == SDL_KEYDOWN && (game->event.key.keysym.sym == SDLK_RETURN || game->event.key.keysym.sym == SDLK_SPACE)) {
+                        game->gameState = STATE_GAME;
+                    }
                 break;
 
                 case STATE_GAME:
@@ -94,7 +98,14 @@ void loop(Game* game) {
                     }
                 break;
                 case STATE_UPGRADE:
-
+                    if (game->event.type == SDL_MOUSEBUTTONDOWN && game->event.button.button == SDL_BUTTON_LEFT) {
+                        int upgrade_id = game->upgradeManager.hovered_card;
+                        if (upgrade_id >= 0 && upgrade_id < 3) {
+                            upgrade_apply(&game->upgradeManager.offered[upgrade_id], &game->player);
+                            game->upgradeManager.hovered_card = -1;
+                            game->gameState = STATE_GAME;
+                        }
+                    }
                 break;
             }
         }
@@ -153,7 +164,7 @@ void loop(Game* game) {
         
         switch(game->gameState) {
             case STATE_MENU:
-                // menu_render(&game->menu, game->renderer);
+                ui_render_main_menu(game->renderer, deltaTime);
             break;    
 
             case STATE_GAME:
@@ -206,4 +217,15 @@ void game_reset(Game* game) {
     game->start_timer = 3.0f;
     game->started = false;
     game->gameState = STATE_GAME;
+
+    game->upgradeManager.pickup_active = false;
+    game->upgradeManager.spawn_timer = 0.0f;
+    game->upgradeManager.hovered_card = -1;
+
+    game->player.has_compiler_shield = false;
+    game->player.shield_angle = 0.0f;
+
+    for (size_t i = 0; i < 3; i++) {
+        game->upgradeManager.card_scales[i] = 1.0f;
+    }
 }

@@ -20,8 +20,8 @@ typedef struct {
     float angle; 
     float shoot_timer;
     float shoot_cooldown;
-    int hp;
-    int radius; // Pro kolize
+    float hp;
+    int radius;
     bool active;
     float hit_timer;
 } Enemy;

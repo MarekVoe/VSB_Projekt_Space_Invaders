@@ -73,6 +73,23 @@ int collision_update(AudioManager* audioManager, ProjectileManager* projectileMa
             };
             float player_radius = player->size.x * 0.4f;
 
+
+            // POUZE ODRAZI POKUD TO TREFI PRIMO STIT, NEMUZE TO BYT ZASE UPLNE OP XDDD, jako premyslel jsem nad tim ze by se daly stackovat
+            // ale idk no
+            if (player->has_compiler_shield) {
+                float radius = 60.0f;
+                Vector2D shield_pos = {
+                    player_center.x + cosf(player->shield_angle) * radius,
+                    player_center.y + sinf(player->shield_angle) * radius
+                };
+            if (collision_circle_circle(projectile->position, projectile->radius, shield_pos, 32.0f)) {
+                    projectile->velocity.x = -projectile->velocity.x;
+                    projectile->velocity.y = -projectile->velocity.y;
+                    projectile->instigator = INSTIGATOR_PLAYER;
+                    continue;
+                    }
+            }
+
             if (collision_circle_circle(projectile->position, projectile->radius, player_center, player_radius)) {
                 projectile->active = false;
                 player->health -= projectile->damage;
