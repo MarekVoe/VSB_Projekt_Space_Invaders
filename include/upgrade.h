@@ -37,15 +37,15 @@ typedef struct {
    Upgrade upgradePool[UPGRADE_COUNT];
    Upgrade offered[3];
    SDL_Rect card_rects[5];
-
-    Vector2D pickup_pos;
-    float pickup_radius;
-    bool pickup_active;
-    float spawn_timer;
-    float spawn_interval;
-    
-    SDL_Texture* pickup_texture;
-    SDL_Texture* card_textures[5];
+   float card_scales[3];
+   int hovered_card;
+   Vector2D pickup_pos;
+   float pickup_radius;
+   bool pickup_active;
+   float spawn_timer;
+   float spawn_interval;
+   SDL_Texture* pickup_texture;
+   SDL_Texture* card_textures[5];
 } UpgradeManager;
 
 

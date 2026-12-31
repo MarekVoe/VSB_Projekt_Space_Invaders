@@ -13,6 +13,7 @@ static const Upgrade ALL_UPGRADES[UPGRADE_COUNT] = {
 
 
 void upgrade_init(UpgradeManager *upgradeManager, SDL_Renderer* renderer) {
+    memcpy(upgradeManager->upgradePool, ALL_UPGRADES, sizeof(ALL_UPGRADES));
     upgradeManager->pickup_active = false;
     upgradeManager->pickup_radius = 20.0f;
     upgradeManager->spawn_timer = 0.0f;
@@ -37,7 +38,9 @@ void upgrade_init(UpgradeManager *upgradeManager, SDL_Renderer* renderer) {
         upgradeManager->card_rects[i].y = start_y;
         upgradeManager->card_rects[i].w = card_w;
         upgradeManager->card_rects[i].h = card_h;
+        upgradeManager->card_scales[i] = 1.0f;
     }
+    upgradeManager->hovered_card = -1;
 }
 
 float get_drop_chance_by_rarity(Rarity rarity) {
@@ -76,16 +79,23 @@ void upgrade_apply(Upgrade* upgrade, Player* player) {
     switch(upgrade->type) {
         case UPGRADE_DAMAGE:
 
-            break;
-
+        break;
 
         case UPGRADE_HEALTH:
 
-            break;
+        break;
 
         case UPGRADE_SPEED:
 
-            break;
+        break;
+
+        case UPGRADE_COMPILER_OF_HEAVEN:
+
+        break;
+
+        case UPGRADE_BOUNCE_PROJECTILE:
+
+        break;
     }
 }
 
@@ -132,25 +142,5 @@ void upgrade_render_pickup(UpgradeManager *upgradeManager, SDL_Renderer *rendere
     } else {
         SDL_SetRenderDrawColor(renderer, 0, 255, 255, 255);
         SDL_RenderFillRect(renderer, &dest);
-    }
-}
-
-void upgrade_render_cards(UpgradeManager *upgradeManager, SDL_Renderer *renderer, int screen_w, int screen_h) {
-    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 180);
-    SDL_Rect overlay = {0, 0, screen_w, screen_h};
-    SDL_RenderFillRect(renderer, &overlay);
-
-    for (size_t i = 0; i < 3; i++) {
-        Upgrade* upgrade = &upgradeManager->offered[i];
-        SDL_Rect* rect = &upgradeManager->card_rects[i];
-        SDL_Texture* texture = upgradeManager->card_textures[upgrade->rarity];
-
-        if (texture != NULL) {
-            SDL_RenderCopy(renderer, texture, NULL, rect);
-        } else {
-            SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-            SDL_RenderFillRect(renderer, rect);
-        }
     }
 }

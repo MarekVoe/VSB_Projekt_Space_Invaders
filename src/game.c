@@ -139,6 +139,11 @@ void loop(Game* game) {
             case STATE_GAME_OVER:
 
             break;
+
+            case STATE_UPGRADE:
+                // HODINU A PUL JSEM RESIL PROC TO NEFUNGUJE, JENOM ABYCH ZJISTIL, ZE TO MAM VE SPATNYM CASE.... 
+                ui_update_upgrade_cards(&game->upgradeManager, deltaTime);
+            break;
         }
         
 
@@ -167,7 +172,10 @@ void loop(Game* game) {
             break;
 
             case STATE_UPGRADE:
-            upgrade_render_cards(&game->upgradeManager, game->renderer, SCREEN_W, SCREEN_H);
+            enemy_render(&game->enemyManager, game->renderer);
+            bullet_render(&game->projectileManager, game->renderer);
+            player_render(&game->player, game->renderer);
+            ui_render_upgrade_cards(&game->upgradeManager, game->renderer, SCREEN_W, SCREEN_H);
             break;
     }
         SDL_RenderPresent(game->renderer);

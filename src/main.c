@@ -1,9 +1,12 @@
 #include <stdio.h>
-#include "../include/game.h"
+#include <time.h>
+#include <stdlib.h>
+#include "game.h"
 
 Game game;
 
 int main() {
+    srand((unsigned int)time(NULL));
     game.running = true;
     if (sdl_init(&game)) {
         loop(&game);

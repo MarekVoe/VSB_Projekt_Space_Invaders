@@ -1,4 +1,5 @@
 #include "ui.h"
+#include "SDL_rect.h"
 #include <SDL_pixels.h>
 #include <SDL_render.h>
 #include <SDL_ttf.h>
@@ -98,4 +99,57 @@ void ui_render_game_over(SDL_Renderer *renderer, int score, float elapsedTime, f
     render_text(renderer, global_font, buffer, 1280 / 2, 390, whiteColor, true);
 
     render_text(renderer, global_font, "Press R to Restart", 1280 / 2, 430, whiteColor, true);
+}
+
+void ui_render_upgrade_cards(UpgradeManager *upgradeManager, SDL_Renderer *renderer, int screen_w, int screen_h) {
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 180);
+    SDL_Rect overlay = {0, 0, screen_w, screen_h};
+    SDL_RenderFillRect(renderer, &overlay);
+
+    for (size_t i = 0; i < 3; i++) {
+        Upgrade* upgrade = &upgradeManager->offered[i];
+        SDL_Rect* rect = &upgradeManager->card_rects[i];
+        float scale = upgradeManager->card_scales[i];
+
+        int draw_w = (int)(rect->w * scale);
+        int draw_h = (int)(rect->h * scale);
+        SDL_Rect draw_rect = {
+            rect->x - (draw_w - rect->w) / 2,
+            rect->y - (draw_h - rect->h) / 2,
+            draw_w,
+            draw_h
+        };
+
+        SDL_Texture* texture = upgradeManager->card_textures[upgrade->rarity];
+
+        if (texture != NULL) {
+            SDL_RenderCopy(renderer, texture, NULL, &draw_rect);
+        } else {
+            SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+            SDL_RenderFillRect(renderer, &draw_rect);
+        }
+    }
+}
+
+void ui_update_upgrade_cards(UpgradeManager *upgradeManager, float deltaTime) {
+    int mouse_x, mouse_y = 0;
+    SDL_GetMouseState(&mouse_x, &mouse_y);
+    SDL_Point mouse_point = {mouse_x, mouse_y};
+
+    upgradeManager->hovered_card = -1;
+    float transition_speed = 12.0f;
+    
+    for (size_t i = 0; i < 3; i++) {
+        float target_scale = 1.0f;
+
+        if (SDL_PointInRect(&mouse_point, &upgradeManager->card_rects[i])) {
+            target_scale = 1.1f;
+            upgradeManager->hovered_card = i;
+        }
+
+        float transition = transition_speed * deltaTime;
+        if (transition > 1.0f) transition = 1.0f;
+        upgradeManager->card_scales[i] += (target_scale - upgradeManager->card_scales[i]) * transition;
+    }
 }

@@ -7,6 +7,7 @@
 ### Zdroje:
 - https://mrlvsb.github.io/upr-skripta/c/aplikovane_ulohy/sdl/herni_smycka.html
 - https://mrlvsb.github.io/upr-skripta/ruzne/dynamicky_rostouci_pole.html
+- https://wiki.libsdl.org/SDL2/index
 
 ### Kompilace & spuštení:
 - make run
