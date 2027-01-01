@@ -2,6 +2,7 @@
 #include "SDL_events.h"
 #include "SDL_keycode.h"
 #include "audio.h"
+#include "terry_davis.h"
 #include "ui.h"
 #include "upgrade.h"
 #include <SDL2/SDL.h>
@@ -36,6 +37,7 @@ bool sdl_init(Game* game) {
     audio_load(&game->audioManager);
     ui_init(game->renderer);
     upgrade_init(&game->upgradeManager, game->renderer);
+    terry_init(&game->terry, game->renderer, SCREEN_W);
 
     if (game->renderer == NULL) {
         SDL_DestroyWindow(game->window);
@@ -95,13 +97,19 @@ void loop(Game* game) {
                 case STATE_GAME_OVER:
                     if (game->event.type == SDL_KEYDOWN && game->event.key.keysym.sym == SDLK_r) {
                         game_reset(game);
+                    } else if (game->event.type == SDL_KEYDOWN && game->event.key.keysym.sym == SDLK_ESCAPE) {
+                        game->gameState = STATE_MENU;
                     }
                 break;
                 case STATE_UPGRADE:
                     if (game->event.type == SDL_MOUSEBUTTONDOWN && game->event.button.button == SDL_BUTTON_LEFT) {
                         int upgrade_id = game->upgradeManager.hovered_card;
                         if (upgrade_id >= 0 && upgrade_id < 3) {
-                            upgrade_apply(&game->upgradeManager.offered[upgrade_id], &game->player);
+                            Upgrade* chosen = &game->upgradeManager.offered[upgrade_id];
+                            upgrade_apply(chosen, &game->player);
+                            if (chosen->type == UPGRADE_THIRD_TEMPLE) {
+                                trigger_third_temple(&game->terry, &game->audioManager);
+                            }
                             game->upgradeManager.hovered_card = -1;
                             game->gameState = STATE_GAME;
                         }
@@ -116,12 +124,13 @@ void loop(Game* game) {
         // ---- UPDATE SWITCH ----
         switch(game->gameState) {
             case STATE_MENU:
-                //menu_update(game, deltaTime);
+                ui_update_main_menu(deltaTime);
                 break;    
 
             case STATE_GAME:
                 player_update(&game->player, deltaTime);
-                bullet_update(&game->projectileManager, deltaTime, SCREEN_W, SCREEN_H);
+                bullet_update(&game->projectileManager, deltaTime, SCREEN_W, SCREEN_H); 
+                terry_update(&game->terry, deltaTime, game->enemyManager.enemies, (int) game->enemyManager.size, SCREEN_W);
 
                 if (game->player.health <= 0) {
                     game->player.health = 0;
@@ -173,6 +182,7 @@ void loop(Game* game) {
                 enemy_render(&game->enemyManager, game->renderer);
                 ui_render(game->renderer, game->player.score, game->player.health, game->player.max_health, game->elapsed_time);
                 upgrade_render_pickup(&game->upgradeManager, game->renderer);
+                terry_render(&game->terry, game->renderer, SCREEN_W, SCREEN_H);
             break;
 
             case STATE_GAME_OVER:
@@ -194,6 +204,7 @@ void loop(Game* game) {
     player_destroy(&game->player);
     bullet_free(&game->projectileManager);
     enemy_free(&game->enemyManager);
+    terry_free(&game->terry);
     ui_free();
 
     SDL_DestroyRenderer(game->renderer);

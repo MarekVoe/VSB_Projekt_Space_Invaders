@@ -10,6 +10,7 @@
 #include "audio.h"
 #include "ui.h"
 #include "upgrade.h"
+#include "terry_davis.h"
 
 #define DEBUG 0
 
@@ -38,6 +39,7 @@ typedef struct {
     AudioManager audioManager;
     float elapsed_time;
     UpgradeManager upgradeManager;
+    Terry terry;
 } Game;
 
 bool sdl_init(Game* game);

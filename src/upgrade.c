@@ -1,16 +1,14 @@
 #include "upgrade.h"
 #include "SDL_blendmode.h"
 #include "SDL_render.h"
-#include <wchar.h>
 
 static const Upgrade ALL_UPGRADES[UPGRADE_COUNT] = {
     { "Damage +", "+20% Damage", RARITY_COMMON, NULL, UPGRADE_DAMAGE },
-    { "+ 1 HP", "+ 1 Max HP & heal", RARITY_UNCOMMON, NULL, UPGRADE_HEALTH },
-    { "Thrusters +", "+ 50 rychlost lodi", RARITY_UNCOMMON, NULL, UPGRADE_SPEED },
-    { "Third holy temple", "Laser vymaze veskere nepratele na obrazovce", RARITY_HOLY_C, NULL, UPGRADE_THIRD_TEMPLE }, 
-    { "Compiler of heaven", "Holy C stit odrazejici strely nepratel", RARITY_HOLY_C, NULL, UPGRADE_COMPILER_OF_HEAVEN }
+    { "+1 HP", "+1 Max HP & heal", RARITY_UNCOMMON, NULL, UPGRADE_HEALTH },
+    { "Thrusters", "+50 rychlost lodi", RARITY_UNCOMMON, NULL, UPGRADE_SPEED },
+    { "Third Temple", "Laser znici vse", RARITY_HOLY_C, NULL, UPGRADE_THIRD_TEMPLE },
+    { "HolyC Shield", "Odrazi strely", RARITY_HOLY_C, NULL, UPGRADE_COMPILER_OF_HEAVEN }
 };
-
 
 void upgrade_init(UpgradeManager *upgradeManager, SDL_Renderer* renderer) {
     memcpy(upgradeManager->upgradePool, ALL_UPGRADES, sizeof(ALL_UPGRADES));
@@ -99,6 +97,10 @@ void upgrade_apply(Upgrade* upgrade, Player* player) {
 
         case UPGRADE_BOUNCE_PROJECTILE:
 
+        break;
+
+        case UPGRADE_THIRD_TEMPLE:
+        
         break;
     }
 }

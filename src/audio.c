@@ -3,11 +3,12 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-
-// asi by bylo lepsi to nacitat ze souboru...
 static const char* SOUND_PATHS[SOUND_COUNT] = {
     [SOUND_SHOOT] = "assets/sounds/player_shoot.ogg",
     [SOUND_HIT] = "assets/sounds/hit.ogg",
+    [SOUND_TERRY_QUOTE_ONE] = "assets/sounds/terry_1.ogg",
+    [SOUND_TERRY_QUOTE_TWO] = "assets/sounds/terry_2.ogg",
+    [SOUND_TERRY_QUOTE_THREE] = "assets/sounds/terry_3.ogg"
 };
 
 bool audio_init(AudioManager* audioManager) {
